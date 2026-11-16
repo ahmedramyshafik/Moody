@@ -1,958 +1,1905 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ahmed AI | Profile</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Space+Grotesk:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    
-    <!-- Firebase App & Database Scripts -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
-
-    <style>
-        :root {
-            --bg-dark: #020208;
-            --card-bg: rgba(10, 15, 30, 0.85);
-            --card-border: rgba(56, 189, 248, 0.25);
-            --cyan: #38bdf8;
-            --blue: #2563eb;
-            --gold: #f59e0b;
-            --gold-glow: rgba(245, 158, 11, 0.4);
-            --text-main: #f8fafc;
-            --text-sub: #94a3b8;
-            --glow: rgba(56, 189, 248, 0.3);
-            --purple: #a855f7;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AHMED AI // COMMAND CENTER</title>
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#050505',
+            panel: '#0a0a0a',
+            panelHover: '#111111',
+            borderWire: '#222222',
+            borderBright: '#444444',
+          },
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
         }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: #2b2b2b #050505;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #050505; }
+    ::-webkit-scrollbar-thumb { background: #2b2b2b; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #555555; }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+    body {
+      background-color: #050505;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+    }
 
-        html, body {
-            width: 100%;
-            min-height: 100vh;
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            overflow-x: hidden;
-        }
+    /* Subtle Geometric Blueprint Grid */
+    .bg-obsidian-grid {
+      background-size: 36px 36px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    }
 
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            position: relative;
-        }
+    /* JARVIS Bento Panel Styling */
+    .jarvis-panel {
+      background: linear-gradient(180deg, rgba(16, 16, 16, 0.92) 0%, rgba(8, 8, 8, 0.96) 100%);
+      border: 1px solid #222222;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      position: relative;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .jarvis-panel:hover {
+      border-color: #3a3a3a;
+    }
 
-        .stars-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-            background: 
-                radial-gradient(1px 1px at 10px 10px, #ffffff, rgba(0,0,0,0)),
-                radial-gradient(1.5px 1.5px at 150px 80px, #38bdf8, rgba(0,0,0,0)),
-                radial-gradient(1px 1px at 300px 250px, #ffffff, rgba(0,0,0,0)),
-                radial-gradient(2px 2px at 450px 120px, #a855f7, rgba(0,0,0,0)),
-                radial-gradient(1px 1px at 600px 350px, #ffffff, rgba(0,0,0,0)),
-                radial-gradient(2px 2px at 800px 500px, #f59e0b, rgba(0,0,0,0));
-            background-size: 550px 550px;
-            animation: spaceDrift 100s linear infinite;
-        }
+    /* Corner HUD Brackets */
+    .hud-corners::before,
+    .hud-corners::after {
+      content: '';
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-color: rgba(255, 255, 255, 0.55);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .hud-corners::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+    .hud-corners::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
 
-        @keyframes spaceDrift {
-            from { background-position: 0 0; }
-            to { background-position: 1000px 1000px; }
-        }
+    /* Glows & Animations */
+    .glow-pill {
+      box-shadow: 0 0 24px rgba(255, 255, 255, 0.14), inset 0 0 12px rgba(255, 255, 255, 0.08);
+    }
+    .mic-pulse {
+      animation: micRing 2.4s infinite ease-in-out;
+    }
+    @keyframes micRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.28), inset 0 0 10px rgba(255, 255, 255, 0.2); }
+      50% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0), inset 0 0 16px rgba(255, 255, 255, 0.35); }
+    }
 
-        .bg-glow-1 {
-            position: fixed;
-            top: -20%;
-            left: -20%;
-            width: 800px;
-            height: 800px;
-            background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, rgba(56, 189, 248, 0.1) 40%, rgba(0, 0, 0, 0) 70%);
-            z-index: 0;
-            pointer-events: none;
-        }
+    /* Monochrome Sliders */
+    input[type="range"].mono-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #222222;
+      height: 4px;
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type="range"].mono-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      background: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+    }
 
-        .bg-glow-2 {
-            position: fixed;
-            bottom: -20%;
-            right: -20%;
-            width: 850px;
-            height: 850px;
-            background: radial-gradient(circle, rgba(245, 158, 11, 0.12) 0%, rgba(37, 99, 235, 0.15) 45%, rgba(0, 0, 0, 0) 70%);
-            z-index: 0;
-            pointer-events: none;
-        }
+    /* Focus Mode Dimming */
+    body.focus-mode-active .dim-in-focus {
+      opacity: 0.22;
+      filter: grayscale(100%);
+      transition: opacity 0.35s ease;
+    }
+    body.focus-mode-active .dim-in-focus:hover {
+      opacity: 1;
+    }
 
-        .container {
-            width: 100%;
-            min-height: 100vh;
-            background: var(--card-bg);
-            padding: 40px 20px;
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
-            position: relative;
-            z-index: 1;
-        }
+    .view-transition {
+      animation: fadeSlide 0.25s ease-out forwards;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-        .container::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, transparent, var(--cyan), var(--purple), var(--gold), transparent);
-        }
-
-        .header-profile {
-            text-align: center;
-            margin-bottom: 30px;
-            position: relative;
-        }
-
-        .logo-wrapper {
-            position: relative;
-            display: inline-block;
-            margin-bottom: 16px;
-        }
-
-        .logo-badge {
-            width: 90px;
-            height: 90px;
-            border-radius: 22px;
-            background: #ffffff;
-            border: 2px solid var(--cyan);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 0 35px var(--glow);
-            position: relative;
-            z-index: 1;
-            overflow: hidden;
-            padding: 6px;
-            margin: 0 auto;
-        }
-
-        .logo-badge img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-
-        .logo-pulse {
-            position: absolute;
-            top: -6px; left: -6px; right: -6px; bottom: -6px;
-            border-radius: 28px;
-            border: 2px solid var(--cyan);
-            opacity: 0.6;
-            animation: pulse 2.5s ease-out infinite;
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(0.95); opacity: 0.8; }
-            100% { transform: scale(1.25); opacity: 0; }
-        }
-
-        .animated-title {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 2em;
-            font-weight: 900;
-            background: linear-gradient(135deg, #ffffff 20%, var(--cyan) 60%, var(--purple) 90%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            line-height: 1.2;
-        }
-
-        .subtitle-badge {
-            display: inline-block;
-            padding: 6px 16px;
-            border-radius: 50px;
-            background: rgba(56, 189, 248, 0.1);
-            border: 1px solid rgba(56, 189, 248, 0.4);
-            color: var(--cyan);
-            font-size: 0.8em;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-
-        .countdown-box {
-            background: linear-gradient(180deg, rgba(10, 15, 30, 0.95), rgba(2, 2, 8, 0.95));
-            border: 1px solid rgba(245, 158, 11, 0.4);
-            border-radius: 20px;
-            padding: 20px 12px;
-            text-align: center;
-            margin: 25px 0 35px 0;
-            box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.9), 0 0 25px var(--gold-glow);
-        }
-
-        .countdown-title {
-            font-size: 0.75em;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: var(--gold);
-            margin-bottom: 14px;
-            font-weight: 800;
-        }
-
-        .timer-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
-            gap: 8px;
-        }
-
-        .timer-segment {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
-            padding: 10px 4px;
-        }
-
-        .timer-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1.4em;
-            font-weight: 700;
-            color: #ffffff;
-        }
-
-        .timer-label {
-            font-size: 0.6em;
-            color: var(--text-sub);
-            text-transform: uppercase;
-            margin-top: 4px;
-            font-weight: 600;
-        }
-
-        .content-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 18px;
-        }
-
-        .card {
-            background: rgba(255, 255, 255, 0.025);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 18px;
-            padding: 20px;
-            transition: all 0.35s ease;
-        }
-
-        .card:hover {
-            border-color: var(--cyan);
-            background: rgba(56, 189, 248, 0.04);
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px var(--glow);
-        }
-
-        .card-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
-
-        .card-icon {
-            font-size: 1.3em;
-            background: rgba(255, 255, 255, 0.05);
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            flex-shrink: 0;
-        }
-
-        .card-title {
-            font-family: 'Space Grotesk', sans-serif;
-            color: var(--cyan);
-            font-size: 1em;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .card-text {
-            color: #cbd5e1;
-            line-height: 1.6;
-            font-size: 0.95em;
-        }
-
-        .highlight-gold {
-            border-color: rgba(245, 158, 11, 0.35);
-        }
-
-        .highlight-gold:hover {
-            border-color: var(--gold);
-            background: rgba(245, 158, 11, 0.04);
-        }
-
-        .highlight-gold .card-title {
-            color: var(--gold);
-        }
-
-        .btn-link, .btn-action {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            gap: 8px;
-            background: linear-gradient(135deg, var(--cyan), var(--blue));
-            color: #fff;
-            text-decoration: none;
-            font-family: 'Space Grotesk', sans-serif;
-            font-weight: 700;
-            padding: 12px 18px;
-            border-radius: 12px;
-            margin-top: 15px;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-size: 0.85em;
-        }
-
-        .btn-link:hover, .btn-action:hover {
-            box-shadow: 0 0 20px var(--glow);
-            transform: translateY(-2px);
-        }
-
-        .interactive-section {
-            margin-top: 25px;
-            background: rgba(10, 15, 30, 0.7);
-            border: 1px solid rgba(56, 189, 248, 0.2);
-            border-radius: 20px;
-            padding: 20px;
-        }
-
-        .interactive-title {
-            font-family: 'Space Grotesk', sans-serif;
-            color: var(--cyan);
-            font-size: 1.1em;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .score-pill {
-            background: rgba(56, 189, 248, 0.15);
-            border: 1px solid var(--cyan);
-            color: var(--cyan);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.75em;
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        .quiz-opt-btn {
-            display: block;
-            width: 100%;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--text-main);
-            padding: 12px 16px;
-            border-radius: 12px;
-            margin-bottom: 10px;
-            text-align: left;
-            cursor: pointer;
-            font-family: inherit;
-            font-size: 0.9em;
-            transition: all 0.2s;
-        }
-
-        .quiz-opt-btn:hover {
-            background: rgba(56, 189, 248, 0.15);
-            border-color: var(--cyan);
-        }
-
-        .game-desc {
-            color: var(--text-sub);
-            font-size: 0.9em;
-            line-height: 1.5;
-            margin-bottom: 16px;
-        }
-
-        .game-canvas {
-            background: rgba(2, 2, 8, 0.9);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            height: 200px;
-            border-radius: 14px;
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-
-        .target-node {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: radial-gradient(circle, var(--cyan), var(--blue));
-            border: 2px solid #fff;
-            box-shadow: 0 0 20px var(--cyan);
-            position: absolute;
-            cursor: pointer;
-        }
-
-        .contact-box {
-            background: linear-gradient(135deg, rgba(10, 15, 30, 0.9), rgba(20, 30, 60, 0.8));
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            border-radius: 20px;
-            padding: 22px;
-            margin-top: 25px;
-            text-align: center;
-        }
-
-        .contact-title {
-            font-family: 'Space Grotesk', sans-serif;
-            color: var(--gold);
-            font-size: 1.1em;
-            font-weight: 800;
-            text-transform: uppercase;
-            margin-bottom: 8px;
-        }
-
-        .contact-desc {
-            color: var(--text-sub);
-            font-size: 0.85em;
-            margin-bottom: 16px;
-        }
-
-        .contact-details {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .contact-item {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 12px 16px;
-            border-radius: 12px;
-            color: #fff;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.9em;
-            transition: all 0.3s;
-        }
-
-        .contact-item:hover {
-            border-color: var(--cyan);
-            background: rgba(56, 189, 248, 0.1);
-        }
-
-        .star-rating {
-            font-size: 1.6em;
-            color: rgba(255, 255, 255, 0.2);
-            cursor: pointer;
-            margin-bottom: 12px;
-            display: flex;
-            gap: 6px;
-        }
-
-        .star-rating .star.active {
-            color: var(--gold);
-            text-shadow: 0 0 10px var(--gold-glow);
-        }
-
-        input[type="text"], textarea {
-            width: 100%;
-            background: rgba(2, 2, 8, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 12px;
-            color: #fff;
-            font-family: inherit;
-            margin-bottom: 10px;
-            outline: none;
-            font-size: 0.9em;
-        }
-
-        input[type="text"]:focus, textarea:focus {
-            border-color: var(--cyan);
-            box-shadow: 0 0 10px var(--glow);
-        }
-
-        .review-card {
-            background: rgba(255, 255, 255, 0.03);
-            border-left: 3px solid var(--gold);
-            border-radius: 8px;
-            padding: 12px;
-            margin-top: 10px;
-            user-select: none;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-
-        .review-card:active {
-            background: rgba(245, 158, 11, 0.1);
-        }
-
-        .copyright-footer {
-            text-align: center;
-            margin-top: 30px;
-            font-size: 0.75em;
-            color: var(--text-sub);
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            padding-top: 18px;
-            font-weight: 600;
-        }
-    </style>
+    .selectable { user-select: text; }
+  </style>
 </head>
-<body>
+<body class="bg-obsidian bg-obsidian-grid text-white h-screen w-screen overflow-hidden flex flex-col lg:flex-row">
 
-    <div class="stars-container"></div>
-    <div class="bg-glow-1"></div>
-    <div class="bg-glow-2"></div>
+  <!-- BOOT OVERLAY -->
+  <div id="boot-overlay" class="fixed inset-0 z-50 bg-[#050505] flex flex-col items-center justify-center p-6 transition-opacity duration-500">
+    <div class="w-24 h-28 mb-4">
+      <!-- Custom Ahmed AI Geometric Emblem -->
+      <svg viewBox="0 0 200 220" class="w-full h-full stroke-white fill-none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="106" cy="26" r="6.5" fill="#ffffff" stroke="none" />
+        <path d="M 56 178 L 106 46 L 118 176" stroke-width="5.5" stroke-linejoin="miter" />
+        <line x1="77" y1="112" x2="112" y2="110" stroke-width="5" />
+        <path d="M 65 154 C 24 142, 22 186, 56 178" stroke-width="5.2" stroke-linecap="round" />
+        <path d="M 116 154 C 126 144, 138 147, 139 162 C 139 175, 148 178, 162 174" stroke-width="5" stroke-linecap="round" />
+        <path d="M 139 161 L 166 159 C 166 145, 142 145, 139 161" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <div class="font-display text-sm tracking-[0.35em] font-bold mb-1">AHMED AI // COMMAND CENTER</div>
+    <div id="boot-msg" class="font-mono text-[11px] text-neutral-400 mb-4">MOUNTING NEURAL CORE v5.0...</div>
+    <div class="w-64 h-1 bg-[#181818] border border-[#2a2a2a] overflow-hidden">
+      <div id="boot-bar" class="h-full bg-white w-0 transition-all duration-150"></div>
+    </div>
+  </div>
 
-    <div class="container">
-        
-        <div class="header-profile">
-            <div class="logo-wrapper">
-                <div class="logo-pulse"></div>
-                <div class="logo-badge">
-                    <img src="moody.jpeg" alt="Ahmed AI Icon">
-                </div>
-            </div>
-            <h1 class="animated-title">Ahmed AI 🚀</h1>
-            <div class="subtitle-badge">Future Engineer: Ahmed</div>
-        </div>
+  <!-- ===================================================================== -->
+  <!-- 1. LEFT SIDEBAR NAVIGATION & VOICE MODULE                             -->
+  <!-- ===================================================================== -->
+  <aside id="left-sidebar" class="fixed inset-y-0 left-0 z-40 w-60 bg-[#070707] border-r border-[#222222] flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-300 shrink-0">
+    
+    <!-- Top Brand Header + Nav Links -->
+    <div class="flex flex-col overflow-y-auto">
+      <!-- Brand Header -->
+      <div class="p-4 border-b border-[#222222] flex items-center justify-between">
+        <button onclick="switchView('command-center')" class="flex items-center gap-3 text-left group">
+          <div class="w-9 h-10 rounded border border-[#333333] bg-black p-1 flex items-center justify-center group-hover:border-white transition-colors">
+            <svg viewBox="0 0 200 220" class="w-full h-full stroke-white fill-none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="106" cy="26" r="7" fill="#ffffff" stroke="none" />
+              <path d="M 56 178 L 106 46 L 118 176" stroke-width="6.5" stroke-linejoin="miter" />
+              <line x1="77" y1="112" x2="112" y2="110" stroke-width="6" />
+              <path d="M 65 154 C 24 142, 22 186, 56 178" stroke-width="6" stroke-linecap="round" />
+              <path d="M 116 154 C 126 144, 138 147, 139 162 C 139 175, 148 178, 162 174" stroke-width="5.8" stroke-linecap="round" />
+              <path d="M 139 161 L 166 159 C 166 145, 142 145, 139 161" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-display font-bold text-base tracking-[0.16em] text-white leading-none">AHMED AI</div>
+            <div class="font-mono text-[9px] tracking-[0.22em] text-neutral-400 mt-1">COMMAND CENTER</div>
+          </div>
+        </button>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden text-neutral-400 hover:text-white p-1" aria-label="Close Sidebar">✕</button>
+      </div>
 
-        <div class="countdown-box">
-            <div class="countdown-title">Time Remaining Until World Dominance & The Big Goal (2038)</div>
-            <div class="timer-grid">
-                <div class="timer-segment"><div class="timer-value" id="years">--</div><div class="timer-label">Years</div></div>
-                <div class="timer-segment"><div class="timer-value" id="days">--</div><div class="timer-label">Days</div></div>
-                <div class="timer-segment"><div class="timer-value" id="hours">--</div><div class="timer-label">Hours</div></div>
-                <div class="timer-segment"><div class="timer-value" id="minutes">--</div><div class="timer-label">Mins</div></div>
-                <div class="timer-segment"><div class="timer-value" id="seconds">--</div><div class="timer-label">Secs</div></div>
-            </div>
-        </div>
+      <!-- Primary Sidebar Menu -->
+      <nav aria-label="Primary Navigation" class="p-2.5 space-y-1">
+        <button data-view="command-center" onclick="switchView('command-center')" class="sidebar-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium bg-white text-black font-semibold transition">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Command Center
+          </span>
+          <span class="font-mono text-[9px] opacity-70">HUB</span>
+        </button>
 
-        <div class="content-grid">
-            <div class="card">
-                <div class="card-header">
-                    <div class="card-icon">👁️‍🗨️</div>
-                    <div class="card-title">Master Strategic Vision</div>
-                </div>
-                <div class="card-text">
-                    My destiny is mapped out: I am evolving into a world-class Engineer whose expertise will be universally demanded. I design and architect autonomous robotics while authoring the advanced code powering them. Through relentless mastery and disciplined study, I will surpass conventional limits, outperform figures like Elon Musk, and shape the technological future of the planet.
-                </div>
-            </div>
+        <button data-view="ai-assistant" onclick="switchView('ai-assistant')" class="sidebar-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium text-neutral-300 hover:bg-[#141414] hover:text-white transition">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2a4 4 0 014 4v2h2a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8a2 2 0 012-2h2V6a4 4 0 014-4z"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/></svg>
+            AI Assistant
+          </span>
+          <span class="font-mono text-[9px] px-1.5 py-0.2 bg-[#1c1c1c] border border-[#333] rounded text-neutral-300">v5</span>
+        </button>
 
-            <div class="card">
-                <div class="card-header">
-                    <div class="card-icon">🆔</div>
-                    <div class="card-title">Corporate Identity & Brand</div>
-                </div>
-                <div class="card-text">
-                    I am building a global technology powerhouse named <strong>Ahmed AI</strong>. My brand is anchored by our iconic visual mark—a sleek, custom architectural monogram combining the letters of my name to represent the future of artificial intelligence and advanced engineering.
-                </div>
-            </div>
+        <button data-view="project-lab" onclick="switchView('project-lab')" class="sidebar-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium text-neutral-300 hover:bg-[#141414] hover:text-white transition">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Project Lab
+          </span>
+          <span class="font-mono text-[9px] px-1.5 py-0.2 bg-[#1c1c1c] border border-[#333] rounded text-neutral-300">2</span>
+        </button>
 
-            <div class="card highlight-gold">
-                <div class="card-header">
-                    <div class="card-icon" style="border-color: rgba(245, 158, 11, 0.4);">🏆</div>
-                    <div class="card-title">Track Record & Trophies</div>
-                </div>
-                <div class="card-text">
-                    My relentless drive is already proven through hard evidence. I have earned multiple championship medals and taken home top championship cups. My engineering portfolio already boasts functional high-tech prototypes, including a smart monorail system, a variable smart fan, and complex automated hardware.
-                </div>
-            </div>
+        <button data-view="innovation-lab" onclick="switchView('innovation-lab')" class="sidebar-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium text-neutral-300 hover:bg-[#141414] hover:text-white transition">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-4 7a3 3 0 002.6 4.5h6.8A3 3 0 0018 15l-4-7V3"/></svg>
+            Innovation Lab
+          </span>
+          <span id="sidebar-rd-badge" class="font-mono text-[9px] px-1.5 py-0.2 bg-[#1c1c1c] border border-[#333] rounded text-neutral-300">3</span>
+        </button>
 
-            <div class="card">
-                <div class="card-header">
-                    <div class="card-icon">💻</div>
-                    <div class="card-title">Our Work & Software Projects</div>
-                </div>
-                <div class="card-text">
-                    Explore our active software developments, interactive games, and artificial intelligence prototypes built directly under the Ahmed AI umbrella.
-                    <br>
-                    <a href="https://ahmedramyshafik.com/easy-collector/" target="_blank" class="btn-link">
-                        🎮 Launch Easy Collector Game 🚀
-                    </a>
-                </div>
-            </div>
+        <button data-view="mini-games" onclick="switchView('mini-games')" class="sidebar-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium text-neutral-300 hover:bg-[#141414] hover:text-white transition">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
+            Mini Games
+          </span>
+          <span class="font-mono text-[9px] text-neutral-500">SIM</span>
+        </button>
 
-            <div class="card highlight-gold">
-                <div class="card-header">
-                    <div class="card-icon" style="border-color: rgba(245, 158, 11, 0.4);">📅</div>
-                    <div class="card-title">The 2038 Milestone</div>
-                </div>
-                <div class="card-text">
-                    The ultimate breakthrough triggers in 2038. Reaching the age of twenty-five unlocks complete adulthood, granting me full mastery to handle high-risk, industrial-grade technologies. By this targeted deadline, I will reach ultimate financial dominance and scale Ahmed AI into a multi-billion dollar enterprise.
-                </div>
-            </div>
-        </div>
+        <button data-view="system-monitor" onclick="switchView('system-monitor')" class="sidebar-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium text-neutral-300 hover:bg-[#141414] hover:text-white transition">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            System Monitor
+          </span>
+        </button>
 
-        <div class="interactive-section">
-            <div class="interactive-title">
-                <span>⚡ Ahmed AI Mastery Quiz</span>
-                <span class="score-pill">Score: <span id="quizScore">0</span></span>
-            </div>
-            <div id="quizContainer">
-                <p id="quizQuestion" style="margin-bottom:12px; font-weight:600; font-size:0.9em;"></p>
-                <div id="quizOptions"></div>
-            </div>
-        </div>
-
-        <div class="interactive-section">
-            <div class="interactive-title">
-                <span>🤖 Cyber-Bot Reactor Game</span>
-                <span class="score-pill">High Score: <span id="gameHighScore">0</span></span>
-            </div>
-            <div class="game-desc">
-                <strong>Objective:</strong> Test your reaction speed and focus! Tap or click each glowing energy node as quickly as possible before it vanishes.
-            </div>
-            <div class="game-canvas" id="gameArea">
-                <button class="btn-action" id="startGameBtn" onclick="startGame()">Initialize Game</button>
-            </div>
-        </div>
-
-        <div class="contact-box">
-            <div class="contact-title">❓ Have Any Questions?</div>
-            <div class="contact-desc">Reach out directly to Engineer Ahmed for technical inquiries or project proposals:</div>
-            <div class="contact-details">
-                <a href="tel:01120338183" class="contact-item"><span>📞</span> 01120338183</a>
-                <a href="mailto:ahmed.ramy.shafik@gmail.com" class="contact-item"><span>✉️</span> ahmed.ramy.shafik@gmail.com</a>
-            </div>
-        </div>
-
-        <div class="interactive-section">
-            <div class="interactive-title">
-                <span>⭐ Leave Your Feedback</span>
-            </div>
-            <div class="star-rating" id="starContainer">
-                <span class="star" onclick="setRating(1)">★</span>
-                <span class="star" onclick="setRating(2)">★</span>
-                <span class="star" onclick="setRating(3)">★</span>
-                <span class="star" onclick="setRating(4)">★</span>
-                <span class="star" onclick="setRating(5)">★</span>
-            </div>
-            <input type="text" id="reviewerName" placeholder="Enter your name">
-            <textarea id="reviewText" rows="3" placeholder="Write your notes or feedback..."></textarea>
-            <button class="btn-action" onclick="saveReview()">Submit Review</button>
-
-            <div id="reviewDisplay" style="margin-top:15px;"></div>
-        </div>
-
-        <div class="copyright-footer">
-            © 2026 Ahmed AI Technology.<br>Designed & Engineered by Ahmed Ramy.
-        </div>
+        <button data-view="about-ahmed" onclick="switchView('about-ahmed')" class="sidebar-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium text-neutral-300 hover:bg-[#141414] hover:text-white transition">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+            About Ahmed AI
+          </span>
+        </button>
+      </nav>
     </div>
 
-    <script>
-        let database = null;
+    <!-- Bottom Voice Status Module -->
+    <div class="p-3 border-t border-[#222222] bg-[#060606] space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-[10px] tracking-widest text-neutral-400">VOICE STATUS</span>
+        <span id="voice-state-pill" class="font-mono text-[9px] text-white">STANDBY</span>
+      </div>
 
-        // Initialize Firebase Specifically for Easy Collector Game
-        try {
-            const firebaseConfig = {
-                apiKey: "AIzaSyC8LeObFrdT2OgqjsB8OPvAzXY0uLv8NCY",
-                authDomain: "easy-collector-game.firebaseapp.com",
-                databaseURL: "https://easy-collector-game-default-rtdb.firebaseio.com",
-                projectId: "easy-collector-game",
-                storageBucket: "easy-collector-game.firebasestorage.app",
-                messagingSenderId: "1074666790918",
-                appId: "1:1074666790918:web:fc7de41a00dbe90b81e387",
-                measurementId: "G-TNN2PDGXTH"
-            };
+      <!-- Live Audio Waveform Canvas -->
+      <div class="h-8 bg-black border border-[#222222] rounded overflow-hidden">
+        <canvas id="voice-wave-canvas" class="w-full h-full block"></canvas>
+      </div>
 
-            if (typeof firebase !== 'undefined') {
-                if (!firebase.apps.length) {
-                    firebase.initializeApp(firebaseConfig);
-                }
-                database = firebase.database();
-            }
-        } catch (e) {
-            console.warn("Firebase initialization issue:", e);
-        }
+      <!-- Glowing Circular Mic Trigger -->
+      <div class="flex flex-col items-center py-1">
+        <button onclick="triggerSimulatedVoiceCommand()" id="sidebar-mic-btn" class="w-12 h-12 rounded-full border border-white/60 bg-black flex items-center justify-center mic-pulse hover:bg-white hover:text-black transition-colors" title="Tap to Simulate Voice Command">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/>
+          </svg>
+        </button>
+        <span id="sidebar-mic-label" class="font-mono text-[10px] text-neutral-400 mt-1.5">Tap to Speak</span>
+      </div>
 
-        function updateCountdown() {
-            const target = new Date("January 1, 2038 00:00:00").getTime();
-            const diff = target - new Date().getTime();
+      <!-- Focus Mode Toggle -->
+      <button onclick="toggleFocusMode()" id="focus-mode-btn" class="w-full py-1.5 px-3 rounded border border-[#2a2a2a] bg-[#0e0e0e] hover:border-white font-mono text-[11px] flex items-center justify-center gap-2 transition">
+        <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+        <span id="focus-mode-text">Focus Mode: OFF</span>
+      </button>
+    </div>
+  </aside>
 
-            if (diff > 0) {
-                document.getElementById("years").innerText = String(Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25))).padStart(2, '0');
-                document.getElementById("days").innerText = String(Math.floor((diff % (1000 * 60 * 60 * 24 * 365.25)) / (1000 * 60 * 60 * 24))).padStart(2, '0');
-                document.getElementById("hours").innerText = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
-                document.getElementById("minutes").innerText = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
-                document.getElementById("seconds").innerText = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
-            }
-        }
-        setInterval(updateCountdown, 1000);
-        updateCountdown();
+  <!-- ===================================================================== -->
+  <!-- RIGHT WORKSPACE COLUMN: TOP BAR + MAIN BENTO GRID / VIEWS + BOTTOM HUD-->
+  <!-- ===================================================================== -->
+  <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
 
-        const quizData = [
-            { q: "What year will Ahmed AI achieve its massive global breakthrough?", a: "2038", ops: ["2030", "2038", "2045"] },
-            { q: "Which tech figure is Ahmed aiming to outperform?", a: "Elon Musk", ops: ["Bill Gates", "Elon Musk", "Mark Zuckerberg"] },
-            { q: "What physical engineering achievements has Ahmed earned?", a: "Medals, Cups & Prototypes", ops: ["Certificates only", "Medals, Cups & Prototypes", "Online Badges"] }
-        ];
+    <!-- 2. TOP HEADER BAR -->
+    <header class="h-14 border-b border-[#222222] bg-[#070707]/95 px-3 sm:px-5 flex items-center justify-between gap-3 shrink-0 z-30">
+      <!-- Left: Mobile Drawer Trigger + System Status Pill -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded border border-[#333] text-white" aria-label="Open Menu">☰</button>
+        <div class="flex items-center gap-2 px-3 py-1 rounded border border-[#2a2a2a] bg-[#0d0d0d]">
+          <span class="font-mono text-[10px] tracking-wider text-neutral-400 hidden sm:inline">SYSTEM STATUS</span>
+          <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+          <span class="font-mono text-[10px] font-bold tracking-widest text-white">OPTIMAL</span>
+        </div>
+      </div>
 
-        let quizIndex = parseInt(localStorage.getItem('ahmed_quiz_idx')) || 0;
-        let quizScore = parseInt(localStorage.getItem('ahmed_quiz_score')) || 0;
+      <!-- Center: Live Date & Precision Digital Clock -->
+      <div class="text-center">
+        <div id="top-date-display" class="font-mono text-[10px] text-neutral-400 tracking-wider leading-none">Monday, 16 November 2026</div>
+        <div id="top-clock-display" class="font-display text-base sm:text-xl font-bold tracking-[0.14em] text-white leading-tight mt-0.5">17:17:00</div>
+      </div>
 
-        function renderQuiz() {
-            const scoreEl = document.getElementById('quizScore');
-            if (scoreEl) scoreEl.innerText = quizScore;
-            
-            const quizContainer = document.getElementById('quizContainer');
-            if (!quizContainer) return;
+      <!-- Right: Global Command Search, Notification Bell, Audio Toggle, Operator Badge -->
+      <div class="flex items-center gap-2">
+        <form onsubmit="handleGlobalSearch(event)" class="hidden md:flex items-center bg-[#0d0d0d] border border-[#2a2a2a] focus-within:border-white rounded px-2.5 py-1 w-48 lg:w-56">
+          <svg class="w-3.5 h-3.5 text-neutral-400 mr-2 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="global-search-input" type="text" placeholder="Search command or module..." class="bg-transparent font-mono text-[11px] text-white placeholder-neutral-500 focus:outline-none w-full" />
+        </form>
 
-            if (quizIndex >= quizData.length) {
-                quizContainer.innerHTML = `
-                    <p style="color:var(--gold); font-weight:700; font-size:0.9em; margin-bottom:12px;">🏆 Challenge Completed! Perfect Score Mastered.</p>
-                    <button class="btn-action" onclick="resetQuiz()">Restart Quiz</button>
-                `;
-                return;
-            }
+        <button onclick="toggleAudioFx()" id="audio-btn" title="Toggle Tactile Audio" class="p-1.5 rounded border border-[#2a2a2a] bg-[#0d0d0d] hover:border-white text-white transition">
+          <svg id="audio-on-svg" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/></svg>
+          <svg id="audio-off-svg" class="w-4 h-4 hidden text-neutral-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>
+        </button>
 
-            quizContainer.innerHTML = `
-                <p id="quizQuestion" style="margin-bottom:12px; font-weight:600; font-size:0.9em;"></p>
-                <div id="quizOptions"></div>
-            `;
+        <button onclick="openBriefingModal()" title="System Alerts & Briefing" class="p-1.5 rounded border border-[#2a2a2a] bg-[#0d0d0d] hover:border-white text-white relative transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-white"></span>
+        </button>
 
-            const q = quizData[quizIndex];
-            document.getElementById('quizQuestion').innerText = `Q${quizIndex + 1}: ${q.q}`;
-            const opsDiv = document.getElementById('quizOptions');
-            opsDiv.innerHTML = q.ops.map(o => `<button class="quiz-opt-btn" onclick="checkQuiz('${o}')">${o}</button>`).join('');
-        }
+        <div class="flex items-center gap-2 pl-2 pr-2.5 py-1 rounded border border-[#2a2a2a] bg-[#0d0d0d]">
+          <div class="w-6 h-6 rounded-full bg-white text-black font-display font-bold text-xs flex items-center justify-center">A</div>
+          <div class="hidden sm:block leading-none">
+            <div class="font-mono text-[10px] font-bold text-white">Operator: Ahmed</div>
+            <div class="font-mono text-[8px] text-neutral-400 mt-0.5">COMMANDER</div>
+          </div>
+        </div>
+      </div>
+    </header>
 
-        function checkQuiz(ans) {
-            if (ans === quizData[quizIndex].a) quizScore += 100;
-            quizIndex++;
-            localStorage.setItem('ahmed_quiz_idx', quizIndex);
-            localStorage.setItem('ahmed_quiz_score', quizScore);
-            renderQuiz();
-        }
+    <!-- 3. MAIN DYNAMIC VIEWPORT (BENTO GRID + SUB-VIEWS) -->
+    <main class="flex-1 overflow-y-auto p-3 sm:p-4">
 
-        function resetQuiz() {
-            quizIndex = 0;
-            quizScore = 0;
-            localStorage.setItem('ahmed_quiz_idx', 0);
-            localStorage.setItem('ahmed_quiz_score', 0);
-            renderQuiz();
-        }
-        renderQuiz();
+      <!-- ================================================================= -->
+      <!-- DEFAULT VIEW: COMMAND CENTER BENTO GRID (JARVIS LAYOUT)           -->
+      <!-- ================================================================= -->
+      <section id="view-command-center" class="view-transition grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-full">
+        
+        <!-- ROW 1, COL 1-3: AI CORE OVERVIEW (dim-in-focus) -->
+        <div class="lg:col-span-3 jarvis-panel hud-corners rounded-lg p-3 flex flex-col justify-between dim-in-focus">
+          <div class="flex items-center justify-between border-b border-[#222222] pb-2 mb-2">
+            <span class="font-mono text-[11px] font-bold tracking-widest text-neutral-200">AI CORE OVERVIEW</span>
+            <span class="font-mono text-[9px] text-neutral-500">v5.0</span>
+          </div>
+          <div class="space-y-1.5 font-mono text-xs">
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#0c0c0c] border border-[#1e1e1e]">
+              <span class="text-neutral-300">AI Core</span>
+              <span class="text-white font-bold flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-white"></span>Active</span>
+            </div>
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#0c0c0c] border border-[#1e1e1e]">
+              <span class="text-neutral-300">Memory</span>
+              <span class="text-white">3,580 Nodes</span>
+            </div>
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#0c0c0c] border border-[#1e1e1e]">
+              <span class="text-neutral-300">Voice</span>
+              <span class="text-white">Online</span>
+            </div>
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#0c0c0c] border border-[#1e1e1e]">
+              <span class="text-neutral-300">Active Agents</span>
+              <span class="text-white">6 Working</span>
+            </div>
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#0c0c0c] border border-[#1e1e1e]">
+              <span class="text-neutral-300">Hardware Links</span>
+              <span class="text-white">2 Connected</span>
+            </div>
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#0c0c0c] border border-[#1e1e1e]">
+              <span class="text-neutral-300">System</span>
+              <span class="text-white font-bold">Optimal</span>
+            </div>
+          </div>
+        </div>
 
-        let gameHighScore = parseInt(localStorage.getItem('ahmed_game_highscore')) || 0;
-        let currentScore = 0;
-        let gameTimer = null;
-        let targetTimer = null;
+        <!-- ROW 1, COL 4-9: HERO 3D WIREFRAME PARTICLE SPHERE ("AHMED AI / AI CORE v5.0") -->
+        <div class="lg:col-span-6 jarvis-panel hud-corners rounded-lg p-3 relative overflow-hidden min-h-[250px] flex items-center justify-center">
+          <canvas id="core-sphere-canvas" class="absolute inset-0 w-full h-full block"></canvas>
+          <!-- Centered Core Typography Overlay -->
+          <div class="relative z-10 text-center pointer-events-none select-none">
+            <div class="font-display text-2xl sm:text-4xl font-bold tracking-[0.28em] text-white drop-shadow-[0_0_16px_rgba(255,255,255,0.65)]">
+              AHMED AI
+            </div>
+            <div class="font-mono text-[11px] sm:text-xs tracking-[0.35em] text-neutral-300 mt-1">
+              AI CORE v5.0
+            </div>
+            <div id="hero-core-mode-tag" class="inline-block mt-2 px-2.5 py-0.5 rounded-full border border-white/30 bg-black/70 font-mono text-[9px] tracking-widest text-white">
+              MODE: BALANCED // 4.80 GHz
+            </div>
+          </div>
+          <!-- Interactive Ping Button -->
+          <button onclick="pulseCoreSphere()" class="absolute bottom-2.5 right-3 z-10 px-2.5 py-1 rounded border border-[#333333] bg-black/80 hover:border-white font-mono text-[10px] text-neutral-300 hover:text-white transition">
+            PULSE CORE
+          </button>
+        </div>
 
-        document.getElementById('gameHighScore').innerText = gameHighScore;
+        <!-- ROW 1, COL 10-12: LIVE INTELLIGENCE FEED (dim-in-focus) -->
+        <div class="lg:col-span-3 jarvis-panel hud-corners rounded-lg p-3 flex flex-col justify-between dim-in-focus">
+          <div class="flex items-center justify-between border-b border-[#222222] pb-2 mb-2">
+            <span class="font-mono text-[11px] font-bold tracking-widest text-neutral-200">LIVE INTELLIGENCE FEED</span>
+            <span class="px-1.5 py-0.5 rounded bg-white text-black font-mono text-[9px] font-bold">● LIVE</span>
+          </div>
+          <div id="bento-intel-feed" class="selectable space-y-1.5 overflow-y-auto max-h-[215px] pr-1 font-mono text-[11px]">
+            <!-- Populated via JS -->
+          </div>
+          <button onclick="switchView('system-monitor')" class="mt-2 pt-1.5 border-t border-[#222222] text-right font-mono text-[10px] text-neutral-400 hover:text-white transition">
+            View Full Telemetry Log &rsaquo;
+          </button>
+        </div>
 
-        function startGame() {
-            currentScore = 0;
-            const area = document.getElementById('gameArea');
-            area.innerHTML = '';
-            spawnNode();
-            
-            gameTimer = setTimeout(() => {
-                clearTimeout(targetTimer);
-                area.innerHTML = `
-                    <div style="text-align:center; padding:10px;">
-                        <p style="color:var(--gold); font-weight:800; font-size:1em;">TIME'S UP! Score: ${currentScore}</p>
-                        <button class="btn-action" style="margin-top:10px;" onclick="startGame()">Play Again</button>
-                    </div>
-                `;
-                if (currentScore > gameHighScore) {
-                    gameHighScore = currentScore;
-                    localStorage.setItem('ahmed_game_highscore', gameHighScore);
-                    document.getElementById('gameHighScore').innerText = gameHighScore;
-                }
-            }, 15000);
-        }
+        <!-- ROW 2, COL 1-5: ACTIVE AGENTS (2x3 Grid with Live Sparklines) (dim-in-focus) -->
+        <div class="lg:col-span-5 jarvis-panel hud-corners rounded-lg p-3 flex flex-col justify-between dim-in-focus">
+          <div class="flex items-center justify-between border-b border-[#222222] pb-2 mb-2.5">
+            <span class="font-mono text-[11px] font-bold tracking-widest text-neutral-200">ACTIVE AGENTS</span>
+            <span class="font-mono text-[10px] text-neutral-400">6 / 6 ONLINE</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- Agent 1 -->
+            <div class="p-2 rounded bg-[#0c0c0c] border border-[#222222] hover:border-white/50 transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-[10px] font-bold text-white truncate">Coding Agent</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+              </div>
+              <div class="font-mono text-[9px] text-neutral-400 mb-1.5">● Active</div>
+              <canvas class="agent-sparkline w-full h-5 block" data-seed="1"></canvas>
+            </div>
+            <!-- Agent 2 -->
+            <div class="p-2 rounded bg-[#0c0c0c] border border-[#222222] hover:border-white/50 transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-[10px] font-bold text-white truncate">Research Agent</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+              </div>
+              <div class="font-mono text-[9px] text-neutral-400 mb-1.5">● Indexing</div>
+              <canvas class="agent-sparkline w-full h-5 block" data-seed="2"></canvas>
+            </div>
+            <!-- Agent 3 -->
+            <div class="p-2 rounded bg-[#0c0c0c] border border-[#222222] hover:border-white/50 transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-[10px] font-bold text-white truncate">Thermal Agent</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+              </div>
+              <div class="font-mono text-[9px] text-neutral-400 mb-1.5">● Fan Sync</div>
+              <canvas class="agent-sparkline w-full h-5 block" data-seed="3"></canvas>
+            </div>
+            <!-- Agent 4 -->
+            <div class="p-2 rounded bg-[#0c0c0c] border border-[#222222] hover:border-white/50 transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-[10px] font-bold text-white truncate">Collector Agent</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+              </div>
+              <div class="font-mono text-[9px] text-neutral-400 mb-1.5">● Vision Sort</div>
+              <canvas class="agent-sparkline w-full h-5 block" data-seed="4"></canvas>
+            </div>
+            <!-- Agent 5 -->
+            <div class="p-2 rounded bg-[#0c0c0c] border border-[#222222] hover:border-white/50 transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-[10px] font-bold text-white truncate">Innovation Agent</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-white/60"></span>
+              </div>
+              <div class="font-mono text-[9px] text-neutral-400 mb-1.5">● Standby</div>
+              <canvas class="agent-sparkline w-full h-5 block" data-seed="5"></canvas>
+            </div>
+            <!-- Agent 6 -->
+            <div class="p-2 rounded bg-[#0c0c0c] border border-[#222222] hover:border-white/50 transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-[10px] font-bold text-white truncate">Security Agent</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+              </div>
+              <div class="font-mono text-[9px] text-neutral-400 mb-1.5">● Shielded</div>
+              <canvas class="agent-sparkline w-full h-5 block" data-seed="6"></canvas>
+            </div>
+          </div>
+        </div>
 
-        function spawnNode() {
-            const area = document.getElementById('gameArea');
-            area.innerHTML = '';
-            const node = document.createElement('div');
-            node.className = 'target-node';
-            
-            const x = Math.floor(Math.random() * (area.clientWidth - 50));
-            const y = Math.floor(Math.random() * (area.clientHeight - 50));
-            node.style.left = Math.max(5, x) + 'px';
-            node.style.top = Math.max(5, y) + 'px';
-            
-            node.onclick = (e) => {
-                e.stopPropagation();
-                currentScore += 10;
-                clearTimeout(targetTimer);
-                spawnNode();
-            };
-            
-            area.appendChild(node);
-            targetTimer = setTimeout(() => { spawnNode(); }, 900);
-        }
+        <!-- ROW 2, COL 6-9: PROJECT LAB QUICK CONTROL -->
+        <div class="lg:col-span-4 jarvis-panel hud-corners rounded-lg p-3 flex flex-col justify-between">
+          <div class="flex items-center justify-between border-b border-[#222222] pb-2 mb-2">
+            <span class="font-mono text-[11px] font-bold tracking-widest text-neutral-200">PROJECT LAB QUICK CONTROL</span>
+            <button onclick="switchView('project-lab')" class="font-mono text-[10px] text-white underline hover:opacity-80">Full Lab &rsaquo;</button>
+          </div>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Mini Smart Variable Fan Controller -->
+            <div class="p-2.5 rounded bg-[#0c0c0c] border border-[#222222] flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-mono text-[10px] font-bold text-white">SMART FAN</span>
+                <span id="mini-fan-rpm" class="font-mono text-[10px] text-neutral-300">1840 RPM</span>
+              </div>
+              <div class="flex items-center gap-2.5 my-1">
+                <svg viewBox="0 0 100 100" class="w-10 h-10 shrink-0">
+                  <circle cx="50" cy="50" r="45" fill="none" stroke="#333" stroke-width="2"/>
+                  <g id="mini-fan-blades" transform="rotate(0 50 50)">
+                    <path d="M50 50 C48 25, 65 12, 72 18 C78 24, 65 40, 50 50 Z" fill="#fff"/>
+                    <path d="M50 50 C75 48, 88 65, 82 72 C76 78, 60 65, 50 50 Z" fill="#fff"/>
+                    <path d="M50 50 C52 75, 35 88, 28 82 C22 76, 35 60, 50 50 Z" fill="#fff"/>
+                    <path d="M50 50 C25 52, 12 35, 18 28 C24 22, 40 35, 50 50 Z" fill="#fff"/>
+                  </g>
+                  <circle cx="50" cy="50" r="8" fill="#050505" stroke="#fff" stroke-width="2"/>
+                </svg>
+                <div class="flex-1 space-y-1">
+                  <div class="flex justify-between font-mono text-[9px] text-neutral-400">
+                    <span>TEMP</span>
+                    <span id="mini-fan-temp" class="text-white">28°C</span>
+                  </div>
+                  <input id="mini-fan-slider" type="range" min="16" max="50" value="28" oninput="syncFanFromMini(this.value)" class="w-full mono-slider" />
+                </div>
+              </div>
+            </div>
 
-        let selectedStars = 0;
-        let pressTimer;
+            <!-- Mini Easy Collector Controller -->
+            <div class="p-2.5 rounded bg-[#0c0c0c] border border-[#222222] flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-[10px] font-bold text-white">EASY COLLECTOR</span>
+                <span id="mini-col-pct" class="font-mono text-[10px] text-white">34%</span>
+              </div>
+              <div class="w-full h-2 bg-[#1a1a1a] border border-[#333] rounded-xs overflow-hidden my-1.5">
+                <div id="mini-col-bar" class="h-full bg-white transition-all duration-300" style="width: 34%;"></div>
+              </div>
+              <div class="flex items-center gap-1.5 mt-1">
+                <button onclick="toggleCollectorRun()" id="mini-col-toggle" class="flex-1 py-1 rounded border border-white/40 hover:bg-white hover:text-black font-mono text-[9px] font-bold transition">PAUSE</button>
+                <button onclick="purgeCollector()" class="flex-1 py-1 rounded bg-white text-black hover:opacity-85 font-mono text-[9px] font-bold transition">PURGE</button>
+              </div>
+            </div>
+          </div>
+        </div>
 
-        function setRating(n) {
-            selectedStars = n;
-            const stars = document.querySelectorAll('#starContainer .star');
-            stars.forEach((s, idx) => { s.classList.toggle('active', idx < n); });
-        }
+        <!-- ROW 2, COL 10-12: QUICK COMMANDS -->
+        <div class="lg:col-span-3 jarvis-panel hud-corners rounded-lg p-3 flex flex-col justify-between">
+          <div class="flex items-center justify-between border-b border-[#222222] pb-2 mb-2">
+            <span class="font-mono text-[11px] font-bold tracking-widest text-neutral-200">QUICK COMMANDS</span>
+            <span class="font-mono text-[9px] text-neutral-500">EXEC</span>
+          </div>
+          <div class="space-y-1.5 font-mono text-xs">
+            <button onclick="switchView('ai-assistant')" class="w-full flex items-center gap-2.5 px-3 py-1.5 rounded bg-[#0e0e0e] border border-[#252525] hover:border-white hover:bg-white hover:text-black transition text-left">
+              <span>+</span> Launch AI Assistant
+            </button>
+            <button onclick="switchView('project-lab')" class="w-full flex items-center gap-2.5 px-3 py-1.5 rounded bg-[#0e0e0e] border border-[#252525] hover:border-white hover:bg-white hover:text-black transition text-left">
+              <span>⚡</span> Open Project Lab
+            </button>
+            <button onclick="switchView('innovation-lab')" class="w-full flex items-center gap-2.5 px-3 py-1.5 rounded bg-[#0e0e0e] border border-[#252525] hover:border-white hover:bg-white hover:text-black transition text-left">
+              <span>🧪</span> Synthesize Idea
+            </button>
+            <button onclick="switchView('mini-games')" class="w-full flex items-center gap-2.5 px-3 py-1.5 rounded bg-[#0e0e0e] border border-[#252525] hover:border-white hover:bg-white hover:text-black transition text-left">
+              <span>🎮</span> Play Mini Games
+            </button>
+          </div>
+        </div>
 
-        // Fixed Review Save & Direct Display System
-        function saveReview() {
-            const nameInput = document.getElementById('reviewerName');
-            const textInput = document.getElementById('reviewText');
+        <!-- ROW 3, COL 1-4: SYSTEM MONITOR (Circular SVG Gauges + Power Mode) -->
+        <div class="lg:col-span-4 jarvis-panel hud-corners rounded-lg p-3 flex flex-col justify-between">
+          <div class="flex items-center justify-between border-b border-[#222222] pb-2 mb-2">
+            <span class="font-mono text-[11px] font-bold tracking-widest text-neutral-200">SYSTEM MONITOR</span>
+            <div class="flex gap-1 font-mono text-[9px]">
+              <button onclick="setPowerProfile('ECO')" id="pm-ECO" class="pm-pill px-1.5 py-0.5 rounded border border-[#333] text-neutral-400 hover:text-white">ECO</button>
+              <button onclick="setPowerProfile('BALANCED')" id="pm-BALANCED" class="pm-pill px-1.5 py-0.5 rounded border border-white bg-white text-black font-bold">BAL</button>
+              <button onclick="setPowerProfile('OVERDRIVE')" id="pm-OVERDRIVE" class="pm-pill px-1.5 py-0.5 rounded border border-[#333] text-neutral-400 hover:text-white">OVR</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 items-center text-center py-1">
+            <!-- Gauge 1: CPU -->
+            <div class="flex flex-col items-center">
+              <div class="relative w-16 h-16">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="#1e1e1e" stroke-width="3" />
+                  <circle id="gauge-cpu-arc" cx="18" cy="18" r="14" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="88" stroke-dashoffset="54" stroke-linecap="round" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span class="font-mono text-[8px] text-neutral-400">CPU</span>
+                  <span id="gauge-cpu-val" class="font-mono text-xs font-bold">38%</span>
+                </div>
+              </div>
+            </div>
+            <!-- Gauge 2: RAM -->
+            <div class="flex flex-col items-center">
+              <div class="relative w-16 h-16">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="#1e1e1e" stroke-width="3" />
+                  <circle id="gauge-ram-arc" cx="18" cy="18" r="14" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="88" stroke-dashoffset="32" stroke-linecap="round" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span class="font-mono text-[8px] text-neutral-400">RAM</span>
+                  <span id="gauge-ram-val" class="font-mono text-xs font-bold">64%</span>
+                </div>
+              </div>
+            </div>
+            <!-- Gauge 3: POWER CORE BATTERY -->
+            <div class="flex flex-col items-center">
+              <div class="relative w-16 h-16">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="#1e1e1e" stroke-width="3" />
+                  <circle id="gauge-batt-arc" cx="18" cy="18" r="14" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="88" stroke-dashoffset="5" stroke-linecap="round" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span class="font-mono text-[8px] text-neutral-400">PWR</span>
+                  <span id="gauge-batt-val" class="font-mono text-xs font-bold">94%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-            const name = nameInput.value.trim() || 'Anonymous Player';
-            const text = textInput.value.trim();
+        <!-- ROW 3, COL 5-8: MEMORY & R&D INSIGHTS (Constellation Canvas) (dim-in-focus) -->
+        <div class="lg:col-span-4 jarvis-panel hud-corners rounded-lg p-3 flex flex-col justify-between dim-in-focus">
+          <div class="flex items-center justify-between border-b border-[#222222] pb-2 mb-1.5">
+            <span class="font-mono text-[11px] font-bold tracking-widest text-neutral-200">MEMORY &amp; R&amp;D INSIGHTS</span>
+            <button onclick="switchView('innovation-lab')" class="font-mono text-[10px] text-neutral-400 hover:text-white">R&amp;D Lab &rsaquo;</button>
+          </div>
+          <div class="grid grid-cols-12 gap-2 items-center flex-1">
+            <div class="col-span-8 h-24 bg-black/70 border border-[#1e1e1e] rounded overflow-hidden">
+              <canvas id="constellation-canvas" class="w-full h-full block"></canvas>
+            </div>
+            <div class="col-span-4 font-mono text-right space-y-1.5">
+              <div>
+                <div class="text-[9px] text-neutral-400">MEMORIES</div>
+                <div class="text-sm font-bold text-white">3,580</div>
+              </div>
+              <div>
+                <div class="text-[9px] text-neutral-400">BLUEPRINTS</div>
+                <div id="bento-rd-count" class="text-sm font-bold text-white">03</div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-            if (selectedStars === 0) {
-                alert('Please select a star rating!');
-                return;
-            }
+        <!-- ROW 3, COL 9-12: SUBSYSTEM & NODE STATUS (dim-in-focus) -->
+        <div class="lg:col-span-4 jarvis-panel hud-corners rounded-lg p-3 flex flex-col justify-between dim-in-focus">
+          <div class="flex items-center justify-between border-b border-[#222222] pb-2 mb-2">
+            <span class="font-mono text-[11px] font-bold tracking-widest text-neutral-200">SUBSYSTEM &amp; NODE STATUS</span>
+            <span class="font-mono text-[9px] text-white">6 Connected</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 font-mono text-[10px]">
+            <div class="p-2 rounded bg-[#0c0c0c] border border-[#1e1e1e]">
+              <div class="font-bold text-white truncate">Smart Fan MCU</div>
+              <div class="text-[9px] text-neutral-400 mt-0.5">● 4ms Sync</div>
+            </div>
+            <div class="p-2 rounded bg-[#0c0c0c] border border-[#1e1e1e]">
+              <div class="font-bold text-white truncate">Collector Vision</div>
+              <div class="text-[9px] text-neutral-400 mt-0.5">● 9ms Lidar</div>
+            </div>
+            <div class="p-2 rounded bg-[#0c0c0c] border border-[#1e1e1e]">
+              <div class="font-bold text-white truncate">Neural Core</div>
+              <div class="text-[9px] text-neutral-400 mt-0.5">● Connected</div>
+            </div>
+            <div class="p-2 rounded bg-[#0c0c0c] border border-[#1e1e1e]">
+              <div class="font-bold text-white truncate">Local Sandbox</div>
+              <div class="text-[9px] text-neutral-400 mt-0.5">● Isolated</div>
+            </div>
+            <div class="p-2 rounded bg-[#0c0c0c] border border-[#1e1e1e]">
+              <div class="font-bold text-white truncate">Sim Engine</div>
+              <div class="text-[9px] text-neutral-400 mt-0.5">● 60 FPS</div>
+            </div>
+            <div class="p-2 rounded bg-[#0c0c0c] border border-[#1e1e1e]">
+              <div class="font-bold text-white truncate">Optics Array</div>
+              <div class="text-[9px] text-neutral-400 mt-0.5">● Calibrated</div>
+            </div>
+          </div>
+        </div>
 
-            const reviewData = {
-                name: name,
-                stars: selectedStars,
-                text: text,
-                date: new Date().toLocaleDateString()
-            };
+      </section>
 
-            // 1. Send to Firebase database
-            if (database) {
-                const newRef = database.ref('reviews').push();
-                reviewData.key = newRef.key;
-                newRef.set(reviewData, function(error) {
-                    if (error) {
-                        console.error("Firebase submit error:", error);
-                    }
-                });
-            } else {
-                // Fallback local storage
-                reviewData.key = 'local_' + Date.now();
-                let localReviews = JSON.parse(localStorage.getItem('local_easy_collector_reviews') || '[]');
-                localReviews.push(reviewData);
-                localStorage.setItem('local_easy_collector_reviews', JSON.stringify(localReviews));
-                renderReviewsList();
-            }
+      <!-- ================================================================= -->
+      <!-- SUB-VIEW 02: AI ASSISTANT (AHMED-CORE v5 TERMINAL)                -->
+      <!-- ================================================================= -->
+      <section id="view-ai-assistant" class="view-transition hidden h-full flex flex-col gap-3">
+        <div class="flex items-center justify-between border-b border-[#222222] pb-2">
+          <div>
+            <div class="font-mono text-[10px] text-neutral-400">SUBSYSTEM 02 // NEURAL CONVERSATION ENGINE</div>
+            <h1 class="font-display text-lg sm:text-xl font-bold tracking-wider">AHMED-CORE v5 ASSISTANT</h1>
+          </div>
+          <button onclick="switchView('command-center')" class="px-3 py-1 rounded border border-[#333] hover:border-white font-mono text-xs transition">&larr; Command Center</button>
+        </div>
 
-            nameInput.value = '';
-            textInput.value = '';
-            setRating(0);
-            alert("Review submitted successfully!");
-        }
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-[420px]">
+          <div class="lg:col-span-8 jarvis-panel hud-corners rounded-lg flex flex-col overflow-hidden">
+            <div class="px-4 py-2 border-b border-[#222222] flex items-center justify-between bg-[#0c0c0c]">
+              <span class="font-mono text-[11px] font-bold">● DIRECT NEURAL LINK // AHMED-QUANTUM-v5</span>
+              <button onclick="clearAssistantChat()" class="font-mono text-[10px] text-neutral-400 hover:text-white">CLEAR</button>
+            </div>
+            <div id="assistant-chat-feed" class="selectable flex-1 overflow-y-auto p-4 space-y-3 font-mono text-xs">
+              <div class="flex gap-2.5">
+                <div class="w-7 h-7 rounded bg-white text-black font-display font-bold text-xs flex items-center justify-center shrink-0">AI</div>
+                <div class="p-3 rounded bg-[#101010] border border-[#262626] max-w-[85%] leading-relaxed">
+                  <div class="text-[9px] text-neutral-400 mb-1">AHMED-CORE v5 // ONLINE</div>
+                  Greetings, Commander Ahmed. All telemetry channels for <strong>Smart Variable Fan</strong> and <strong>Easy Collector</strong> are active. Enter a query or execute a directive such as <code>/status</code>, <code>/projects</code>, <code>/overdrive</code>, or <code>/briefing</code>.
+                </div>
+              </div>
+            </div>
+            <!-- Quick Command Chips -->
+            <div class="px-3 py-2 border-t border-[#1e1e1e] flex gap-1.5 overflow-x-auto bg-[#080808]">
+              <button onclick="submitAssistantPrompt('/status')" class="shrink-0 px-2.5 py-1 rounded border border-[#333] hover:bg-white hover:text-black font-mono text-[10px] transition">/status</button>
+              <button onclick="submitAssistantPrompt('/projects')" class="shrink-0 px-2.5 py-1 rounded border border-[#333] hover:bg-white hover:text-black font-mono text-[10px] transition">/projects</button>
+              <button onclick="submitAssistantPrompt('/overdrive')" class="shrink-0 px-2.5 py-1 rounded border border-[#333] hover:bg-white hover:text-black font-mono text-[10px] transition">/overdrive</button>
+              <button onclick="submitAssistantPrompt('/briefing')" class="shrink-0 px-2.5 py-1 rounded border border-[#333] hover:bg-white hover:text-black font-mono text-[10px] transition">/briefing</button>
+              <button onclick="submitAssistantPrompt('/vision')" class="shrink-0 px-2.5 py-1 rounded border border-[#333] hover:bg-white hover:text-black font-mono text-[10px] transition">/vision</button>
+            </div>
+            <form onsubmit="handleAssistantForm(event)" class="p-2.5 border-t border-[#222222] flex gap-2 bg-black">
+              <input id="assistant-input" type="text" autocomplete="off" placeholder="Transmit command or query to AHMED AI..." class="flex-1 bg-transparent font-mono text-xs text-white placeholder-neutral-500 focus:outline-none px-2" />
+              <button type="submit" class="px-4 py-1.5 rounded bg-white text-black font-mono text-xs font-bold hover:opacity-90">TRANSMIT</button>
+            </form>
+          </div>
 
-        function renderReviewsList() {
-            const display = document.getElementById('reviewDisplay');
-            if (!display) return;
-            display.innerHTML = '';
+          <div class="lg:col-span-4 space-y-3">
+            <div class="jarvis-panel rounded-lg p-4 font-mono text-xs space-y-2.5">
+              <div class="font-bold text-white border-b border-[#222222] pb-2">COMMAND REFERENCE</div>
+              <p class="text-neutral-400"><strong class="text-white">/status</strong> — Readout of CPU, Power Profile, Fan RPM &amp; Collector load.</p>
+              <p class="text-neutral-400"><strong class="text-white">/projects</strong> — Engineering specs for Smart Variable Fan &amp; Easy Collector.</p>
+              <p class="text-neutral-400"><strong class="text-white">/overdrive</strong> — Switch system power core to Overdrive mode.</p>
+              <p class="text-neutral-400"><strong class="text-white">/briefing</strong> — Open Executive Company Briefing overlay.</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
-            const localReviews = JSON.parse(localStorage.getItem('local_easy_collector_reviews') || '[]');
+      <!-- ================================================================= -->
+      <!-- SUB-VIEW 03: PROJECT LAB (SMART VARIABLE FAN & EASY COLLECTOR)    -->
+      <!-- ================================================================= -->
+      <section id="view-project-lab" class="view-transition hidden space-y-4">
+        <div class="flex items-center justify-between border-b border-[#222222] pb-2">
+          <div>
+            <div class="font-mono text-[10px] text-neutral-400">SUBSYSTEM 03 // HARDWARE TELEMETRY &amp; DIGITAL TWINS</div>
+            <h1 class="font-display text-lg sm:text-xl font-bold tracking-wider">AHMED AI PROJECT LAB</h1>
+          </div>
+          <button onclick="switchView('command-center')" class="px-3 py-1 rounded border border-[#333] hover:border-white font-mono text-xs transition">&larr; Command Center</button>
+        </div>
 
-            if (localReviews.length === 0) {
-                display.innerHTML = '<p style="color:var(--text-sub); font-size:0.8em;">No reviews yet. Be the first to leave one!</p>';
-                return;
-            }
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <!-- Hardware 1: Smart Variable Fan -->
+          <div class="jarvis-panel hud-corners rounded-lg p-5 space-y-4">
+            <div class="flex items-start justify-between border-b border-[#222222] pb-3">
+              <div>
+                <div class="font-mono text-[10px] text-neutral-400">PROTOTYPE HW-01 // PREDICTIVE THERMAL CONTROL</div>
+                <h2 class="font-display text-lg font-bold mt-0.5">SMART VARIABLE FAN</h2>
+              </div>
+              <button id="lab-fan-auto-btn" onclick="toggleLabFanAuto()" class="px-3 py-1 rounded bg-white text-black font-mono text-xs font-bold">
+                AI AUTO-THERMAL: ON
+              </button>
+            </div>
 
-            localReviews.slice().reverse().forEach((r) => {
-                const card = document.createElement('div');
-                card.className = 'review-card';
-                card.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <strong style="font-size:0.85em;">${r.name}</strong>
-                        <span style="color:var(--gold); font-size:0.85em;">${'★'.repeat(r.stars)}</span>
-                    </div>
-                    ${r.text ? `<p style="color:#cbd5e1; font-size:0.85em; margin-top:4px;">"${r.text}"</p>` : ''}
-                    <small style="color:var(--text-sub); font-size:0.65em;">${r.date}</small>
-                `;
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+              <div class="sm:col-span-5 flex flex-col items-center justify-center bg-black border border-[#222222] rounded-lg p-4">
+                <svg viewBox="0 0 200 200" class="w-36 h-36">
+                  <circle cx="100" cy="100" r="90" fill="none" stroke="#333" stroke-width="2" stroke-dasharray="6 4"/>
+                  <circle cx="100" cy="100" r="80" fill="none" stroke="#fff" stroke-width="2"/>
+                  <g id="lab-fan-rotor" transform="rotate(0 100 100)">
+                    <path d="M100 100 C95 60, 125 32, 138 42 C148 52, 125 82, 100 100 Z" fill="#fff"/>
+                    <path d="M100 100 C138 82, 172 102, 166 118 C160 132, 125 118, 100 100 Z" fill="#fff"/>
+                    <path d="M100 100 C125 135, 118 172, 100 172 C84 172, 86 135, 100 100 Z" fill="#fff"/>
+                    <path d="M100 100 C72 132, 34 134, 30 118 C26 102, 65 92, 100 100 Z" fill="#fff"/>
+                    <path d="M100 100 C65 82, 52 46, 66 38 C80 30, 95 65, 100 100 Z" fill="#fff"/>
+                  </g>
+                  <circle cx="100" cy="100" r="16" fill="#050505" stroke="#fff" stroke-width="3"/>
+                </svg>
+                <span class="font-mono text-[9px] text-neutral-400 mt-2">MAG-LEV IMPELLER</span>
+              </div>
 
-                // 10-second hold events for deletion
-                const startHoldEvent = () => startHold(r.key);
-                const cancelHoldEvent = () => cancelHold();
+              <div class="sm:col-span-7 space-y-3">
+                <div class="grid grid-cols-2 gap-2 font-mono">
+                  <div class="p-2.5 rounded bg-[#0c0c0c] border border-[#222]">
+                    <div class="text-[9px] text-neutral-400">ROTOR RPM</div>
+                    <div id="lab-fan-rpm" class="text-base font-bold">1,840 RPM</div>
+                  </div>
+                  <div class="p-2.5 rounded bg-[#0c0c0c] border border-[#222]">
+                    <div class="text-[9px] text-neutral-400">AIRFLOW</div>
+                    <div id="lab-fan-cfm" class="text-base font-bold">68.2 CFM</div>
+                  </div>
+                  <div class="p-2.5 rounded bg-[#0c0c0c] border border-[#222]">
+                    <div class="text-[9px] text-neutral-400">POWER DRAW</div>
+                    <div id="lab-fan-watt" class="text-base font-bold">14.2 W</div>
+                  </div>
+                  <div class="p-2.5 rounded bg-[#0c0c0c] border border-[#222]">
+                    <div class="text-[9px] text-neutral-400">NOISE FLOOR</div>
+                    <div id="lab-fan-db" class="text-base font-bold">21.5 dBA</div>
+                  </div>
+                </div>
 
-                card.addEventListener('mousedown', startHoldEvent);
-                card.addEventListener('mouseup', cancelHoldEvent);
-                card.addEventListener('mouseleave', cancelHoldEvent);
+                <div>
+                  <div class="flex justify-between font-mono text-xs mb-1">
+                    <span class="text-neutral-300">AMBIENT TEMP SENSOR</span>
+                    <span id="lab-fan-temp-val" class="font-bold">28°C</span>
+                  </div>
+                  <input id="lab-fan-temp-slider" type="range" min="16" max="50" value="28" oninput="syncFanFromMini(this.value)" class="w-full mono-slider" />
+                </div>
 
-                card.addEventListener('touchstart', startHoldEvent, { passive: true });
-                card.addEventListener('touchend', cancelHoldEvent);
-                card.addEventListener('touchcancel', cancelHoldEvent);
+                <div>
+                  <div class="flex justify-between font-mono text-xs mb-1">
+                    <span class="text-neutral-300">DUTY CYCLE OVERRIDE</span>
+                    <span id="lab-fan-duty-val" class="font-bold">48%</span>
+                  </div>
+                  <input id="lab-fan-duty-slider" type="range" min="0" max="100" value="48" oninput="manualDutyOverride(this.value)" class="w-full mono-slider" />
+                </div>
+              </div>
+            </div>
+            <p class="text-xs text-neutral-400 border-t border-[#222222] pt-3">
+              Edge-AI predictive thermal regulation dynamically balances acoustic silence and aerodynamic cooling efficiency in real time.
+            </p>
+          </div>
 
-                display.appendChild(card);
-            });
-        }
+          <!-- Hardware 2: Easy Collector -->
+          <div class="jarvis-panel hud-corners rounded-lg p-5 space-y-4">
+            <div class="flex items-start justify-between border-b border-[#222222] pb-3">
+              <div>
+                <div class="font-mono text-[10px] text-neutral-400">PROTOTYPE HW-02 // OPTICAL VISION SORTING</div>
+                <h2 class="font-display text-lg font-bold mt-0.5">EASY COLLECTOR</h2>
+              </div>
+              <span id="lab-col-badge" class="px-3 py-1 rounded bg-white text-black font-mono text-xs font-bold">ACTIVE SORTING</span>
+            </div>
 
-        // Listen for live updates from Firebase
-        if (database) {
-            database.ref('reviews').on('value', (snapshot) => {
-                const data = snapshot.val();
-                if (data) {
-                    const fbList = Object.keys(data).map(k => {
-                        return { ...data[k], key: k };
-                    });
-                    localStorage.setItem('local_easy_collector_reviews', JSON.stringify(fbList));
-                } else {
-                    localStorage.setItem('local_easy_collector_reviews', JSON.stringify([]));
-                }
-                renderReviewsList();
-            });
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+              <div class="sm:col-span-6 h-44 bg-black border border-[#222222] rounded-lg p-2 relative">
+                <canvas id="lab-collector-canvas" class="w-full h-full block"></canvas>
+                <span class="absolute top-2 left-2.5 font-mono text-[9px] text-neutral-400">OPTICAL LIDAR BOUNDING</span>
+              </div>
+
+              <div class="sm:col-span-6 space-y-3 font-mono">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-neutral-300">HOPPER CAPACITY</span>
+                    <span id="lab-col-pct" class="font-bold">34%</span>
+                  </div>
+                  <div class="w-full h-3 bg-[#161616] border border-[#333] rounded-xs overflow-hidden">
+                    <div id="lab-col-bar" class="h-full bg-white transition-all duration-300" style="width: 34%;"></div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="p-2.5 rounded bg-[#0c0c0c] border border-[#222]">
+                    <div class="text-[9px] text-neutral-400">ITEMS SORTED</div>
+                    <div id="lab-col-count" class="text-base font-bold">1,428</div>
+                  </div>
+                  <div class="p-2.5 rounded bg-[#0c0c0c] border border-[#222]">
+                    <div class="text-[9px] text-neutral-400">ACCURACY</div>
+                    <div class="text-base font-bold">99.6%</div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <button onclick="setCollectorRunning(true)" class="py-1.5 rounded border border-[#444] hover:bg-white hover:text-black text-[11px] font-bold transition">START</button>
+                  <button onclick="setCollectorRunning(false)" class="py-1.5 rounded border border-[#444] hover:bg-white hover:text-black text-[11px] font-bold transition">PAUSE</button>
+                  <button onclick="purgeCollector()" class="py-1.5 rounded bg-white text-black text-[11px] font-bold hover:opacity-85 transition">PURGE</button>
+                </div>
+              </div>
+            </div>
+            <p class="text-xs text-neutral-400 border-t border-[#222222] pt-3">
+              Autonomous optical detection &amp; robotic sorting conveyor engineered for rapid material classification and automated hopper compaction.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SUB-VIEW 04: INNOVATION LAB (R&D CONCEPT SYNTHESIZER)             -->
+      <!-- ================================================================= -->
+      <section id="view-innovation-lab" class="view-transition hidden space-y-4">
+        <div class="flex items-center justify-between border-b border-[#222222] pb-2">
+          <div>
+            <div class="font-mono text-[10px] text-neutral-400">SUBSYSTEM 04 // PROTOTYPE BLUEPRINT ENGINE</div>
+            <h1 class="font-display text-lg sm:text-xl font-bold tracking-wider">INNOVATION LAB</h1>
+          </div>
+          <button onclick="switchView('command-center')" class="px-3 py-1 rounded border border-[#333] hover:border-white font-mono text-xs transition">&larr; Command Center</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 jarvis-panel hud-corners rounded-lg p-5 space-y-4 font-mono text-xs">
+            <div class="font-bold text-white border-b border-[#222222] pb-2">SYNTHESIS PARAMETERS</div>
+            <div>
+              <label class="block text-neutral-400 mb-1">PRIMARY DOMAIN</label>
+              <select id="rd-dom-1" class="w-full bg-black border border-[#333] rounded p-2 text-white focus:border-white focus:outline-none">
+                <option value="Edge Neural Intelligence">Edge Neural Intelligence</option>
+                <option value="Adaptive Thermal Dynamics">Adaptive Thermal Dynamics</option>
+                <option value="Autonomous Micro-Robotics">Autonomous Micro-Robotics</option>
+                <option value="Zero-Latency Computer Vision">Zero-Latency Computer Vision</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-neutral-400 mb-1">SECONDARY FUSION VECTOR</label>
+              <select id="rd-dom-2" class="w-full bg-black border border-[#333] rounded p-2 text-white focus:border-white focus:outline-none">
+                <option value="Kinetic Energy Harvesting">Kinetic Energy Harvesting</option>
+                <option value="Swarm Mesh Coordination">Swarm Mesh Coordination</option>
+                <option value="Acoustic Noise Cancellation">Acoustic Noise Cancellation</option>
+                <option value="Bio-Inspired Actuation">Bio-Inspired Actuation</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span class="text-neutral-400">AUTONOMY INDEX</span><span id="rd-auto-lbl" class="font-bold">88%</span></div>
+              <input id="rd-auto-range" type="range" min="30" max="100" value="88" oninput="document.getElementById('rd-auto-lbl').textContent=this.value+'%'" class="w-full mono-slider" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span class="text-neutral-400">EFFICIENCY TARGET</span><span id="rd-eff-lbl" class="font-bold">94%</span></div>
+              <input id="rd-eff-range" type="range" min="40" max="99" value="94" oninput="document.getElementById('rd-eff-lbl').textContent=this.value+'%'" class="w-full mono-slider" />
+            </div>
+            <button onclick="generateRdBlueprint()" class="w-full py-2.5 rounded bg-white text-black font-display font-bold tracking-widest uppercase hover:opacity-90 transition">
+              SYNTHESIZE BLUEPRINT
+            </button>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <div class="jarvis-panel hud-corners rounded-lg p-5">
+              <div class="flex items-center justify-between border-b border-[#222222] pb-2 mb-3">
+                <span class="font-mono text-[10px] px-2 py-0.5 bg-white text-black font-bold rounded">GENERATED SPECIFICATION</span>
+                <span id="rd-latest-score" class="font-mono text-sm font-bold">FEASIBILITY: 95.4%</span>
+              </div>
+              <h3 id="rd-latest-title" class="font-display text-lg font-bold">AERO-PULSE NEURAL NODE v1</h3>
+              <p id="rd-latest-desc" class="text-xs text-neutral-300 mt-2 leading-relaxed">
+                Combines Edge Neural Intelligence with Kinetic Energy Harvesting to power self-sustaining environmental sensor nodes with zero battery replacements.
+              </p>
+            </div>
+
+            <div class="jarvis-panel rounded-lg p-4">
+              <div class="font-mono text-xs font-bold mb-2.5">PROTOTYPE ARCHIVE</div>
+              <div id="rd-archive-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SUB-VIEW 05: MINI GAMES (CYBER SNAKE & CORE BREAKER)              -->
+      <!-- ================================================================= -->
+      <section id="view-mini-games" class="view-transition hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#222222] pb-2">
+          <div>
+            <div class="font-mono text-[10px] text-neutral-400">SUBSYSTEM 05 // OPERATOR COGNITIVE SIMULATION</div>
+            <h1 class="font-display text-lg sm:text-xl font-bold tracking-wider">ARCADE SIMULATION DECK</h1>
+          </div>
+          <div class="flex items-center gap-2 font-mono text-xs">
+            <button id="btn-select-snake" onclick="switchMiniGame('snake')" class="px-3 py-1 rounded bg-white text-black font-bold">01 // CYBER SNAKE</button>
+            <button id="btn-select-breaker" onclick="switchMiniGame('breaker')" class="px-3 py-1 rounded border border-[#333] text-neutral-300 hover:border-white">02 // CORE BREAKER</button>
+            <button onclick="switchView('command-center')" class="px-3 py-1 rounded border border-[#333] hover:border-white">&larr; Hub</button>
+          </div>
+        </div>
+
+        <!-- Cyber Snake -->
+        <div id="panel-game-snake" class="jarvis-panel hud-corners rounded-lg p-5 max-w-2xl mx-auto text-center">
+          <div class="flex justify-between items-center font-mono text-xs mb-3 border-b border-[#222] pb-2">
+            <span class="font-bold">CYBER SNAKE // DATA HARVEST</span>
+            <span>SCORE: <strong id="snake-score-val">0</strong> | BEST: <strong id="snake-best-val">0</strong></span>
+          </div>
+          <div class="w-full max-w-[380px] aspect-square mx-auto bg-black border border-[#444] relative">
+            <canvas id="snake-canvas" class="w-full h-full block"></canvas>
+            <div id="snake-start-overlay" class="absolute inset-0 bg-black/85 flex flex-col items-center justify-center p-4">
+              <div id="snake-msg" class="font-display text-lg font-bold tracking-widest mb-2">NEURAL SNAKE</div>
+              <p class="font-mono text-[11px] text-neutral-400 mb-4">Use Arrow Keys / WASD or D-Pad below.</p>
+              <button onclick="startSnake()" class="px-5 py-2 rounded bg-white text-black font-mono text-xs font-bold">START SIMULATION</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 w-36 mx-auto mt-3 sm:hidden font-mono text-xs">
+            <div></div><button onclick="changeSnakeDir(0,-1)" class="p-2.5 border border-[#444] rounded">▲</button><div></div>
+            <button onclick="changeSnakeDir(-1,0)" class="p-2.5 border border-[#444] rounded">◄</button>
+            <button onclick="changeSnakeDir(0,1)" class="p-2.5 border border-[#444] rounded">▼</button>
+            <button onclick="changeSnakeDir(1,0)" class="p-2.5 border border-[#444] rounded">►</button>
+          </div>
+        </div>
+
+        <!-- Core Breaker -->
+        <div id="panel-game-breaker" class="hidden jarvis-panel hud-corners rounded-lg p-5 max-w-2xl mx-auto text-center">
+          <div class="flex justify-between items-center font-mono text-xs mb-3 border-b border-[#222] pb-2">
+            <span class="font-bold">CORE BREAKER // FIREWALL BREACH</span>
+            <span>SCORE: <strong id="breaker-score-val">0</strong> | LIVES: <strong id="breaker-lives-val">3</strong></span>
+          </div>
+          <div class="w-full max-w-[500px] h-[320px] mx-auto bg-black border border-[#444] relative">
+            <canvas id="breaker-canvas" class="w-full h-full block"></canvas>
+            <div id="breaker-start-overlay" class="absolute inset-0 bg-black/85 flex flex-col items-center justify-center p-4">
+              <div id="breaker-msg" class="font-display text-lg font-bold tracking-widest mb-2">FIREWALL MATRIX</div>
+              <p class="font-mono text-[11px] text-neutral-400 mb-4">Move mouse, touch, or Left/Right arrows to deflect pulse.</p>
+              <button onclick="startBreaker()" class="px-5 py-2 rounded bg-white text-black font-mono text-xs font-bold">LAUNCH PULSE</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SUB-VIEW 06: SYSTEM MONITOR (DEEP TELEMETRY & LOGS)               -->
+      <!-- ================================================================= -->
+      <section id="view-system-monitor" class="view-transition hidden space-y-4">
+        <div class="flex items-center justify-between border-b border-[#222222] pb-2">
+          <div>
+            <div class="font-mono text-[10px] text-neutral-400">SUBSYSTEM 06 // KERNEL TELEMETRY STREAM</div>
+            <h1 class="font-display text-lg sm:text-xl font-bold tracking-wider">SYSTEM MONITOR &amp; EVENT LOGS</h1>
+          </div>
+          <button onclick="switchView('command-center')" class="px-3 py-1 rounded border border-[#333] hover:border-white font-mono text-xs transition">&larr; Command Center</button>
+        </div>
+
+        <div class="jarvis-panel hud-corners rounded-lg p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold">REAL-TIME KERNEL &amp; HARDWARE LOG</span>
+            <button onclick="runKernelScan()" class="px-3 py-1 rounded bg-white text-black font-mono text-xs font-bold">RUN INTEGRITY SCAN</button>
+          </div>
+          <div id="full-system-log" class="selectable h-80 overflow-y-auto bg-black border border-[#222] rounded p-3 font-mono text-xs space-y-1.5 text-neutral-300"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SUB-VIEW 07: ABOUT AHMED AI (BRAND IDENTITY & 2025-2030 ROADMAP)  -->
+      <!-- ================================================================= -->
+      <section id="view-about-ahmed" class="view-transition hidden space-y-4">
+        <div class="flex items-center justify-between border-b border-[#222222] pb-2">
+          <div>
+            <div class="font-mono text-[10px] text-neutral-400">SUBSYSTEM 07 // BRAND ARCHITECTURE &amp; VISION</div>
+            <h1 class="font-display text-lg sm:text-xl font-bold tracking-wider">ABOUT AHMED AI</h1>
+          </div>
+          <button onclick="switchView('command-center')" class="px-3 py-1 rounded border border-[#333] hover:border-white font-mono text-xs transition">&larr; Command Center</button>
+        </div>
+
+        <div class="jarvis-panel hud-corners rounded-lg p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-4 flex flex-col items-center justify-center p-6 rounded bg-black border border-[#2a2a2a]">
+            <!-- High-Precision Ahmed AI Geometric Emblem -->
+            <svg viewBox="0 0 200 220" class="w-40 h-44 stroke-white fill-none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="106" cy="26" r="6.5" fill="#ffffff" stroke="none" />
+              <path d="M 56 178 L 106 46 L 118 176" stroke-width="5.2" stroke-linejoin="miter" />
+              <line x1="77" y1="112" x2="112" y2="110" stroke-width="4.8" />
+              <path d="M 65 154 C 24 142, 22 186, 56 178" stroke-width="5" stroke-linecap="round" />
+              <path d="M 116 154 C 126 144, 138 147, 139 162 C 139 175, 148 178, 162 174" stroke-width="4.8" stroke-linecap="round" />
+              <path d="M 139 161 L 166 159 C 166 145, 142 145, 139 161" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div class="font-display text-sm font-bold tracking-[0.25em] mt-3">AHMED AI</div>
+            <div class="font-mono text-[10px] text-neutral-400 mt-1">NEW CAIRO HQ // EST. 2025</div>
+          </div>
+
+          <div class="lg:col-span-8 space-y-3">
+            <div class="inline-block px-2.5 py-0.5 rounded border border-[#444] font-mono text-[10px]">MANIFESTO // EMBODIED EDGE AUTONOMY</div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold leading-snug">
+              Building intelligent physical machines engineered for silent precision and deterministic human command.
+            </h2>
+            <p class="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+              Ahmed AI bridges neural intelligence with industrial hardware design. Through flagship innovations like the <strong class="text-white">Smart Variable Fan</strong> and <strong class="text-white">Easy Collector</strong>, our mission is to embed low-latency autonomous decision-making directly into everyday environments.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 font-mono text-xs">
+              <div class="p-3 rounded bg-[#0c0c0c] border border-[#222]">
+                <div class="font-bold text-white mb-1">2025 – 2026</div>
+                <div class="text-[11px] text-neutral-400">AHMED-CORE v5 &amp; Gen-1 Smart Hardware Deployment.</div>
+              </div>
+              <div class="p-3 rounded bg-[#0c0c0c] border border-[#222]">
+                <div class="font-bold text-white mb-1">2027 – 2028</div>
+                <div class="text-[11px] text-neutral-400">Local Swarm Mesh across Robotics &amp; Climate Systems.</div>
+              </div>
+              <div class="p-3 rounded bg-[#0c0c0c] border border-[#222]">
+                <div class="font-bold text-white mb-1">2029 – 2030</div>
+                <div class="text-[11px] text-neutral-400">Autonomous Sustainable Infrastructure at Global Scale.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 4. BOTTOM HUD BAR -->
+    <footer class="h-14 border-t border-[#222222] bg-[#070707]/95 px-3 sm:px-5 flex items-center justify-between gap-3 shrink-0 z-30">
+      <!-- Left: Location, Power Mode, Network -->
+      <div class="hidden md:flex items-center gap-2 font-mono text-[10px]">
+        <div class="px-2.5 py-1 rounded border border-[#222] bg-[#0d0d0d] text-neutral-300">
+          <span class="text-neutral-500">LOC:</span> <strong class="text-white">New Cairo, EG</strong>
+        </div>
+        <div class="px-2.5 py-1 rounded border border-[#222] bg-[#0d0d0d] text-neutral-300">
+          <span class="text-neutral-500">PWR:</span> <strong id="hud-power-label" class="text-white">BALANCED</strong>
+        </div>
+        <div class="px-2.5 py-1 rounded border border-[#222] bg-[#0d0d0d] text-neutral-300">
+          <span class="text-neutral-500">NET:</span> <strong class="text-white">Optimal</strong>
+        </div>
+      </div>
+
+      <!-- Center: Prominent Pill-Shaped "TALK TO AHMED AI" Inline Command Bar -->
+      <form onsubmit="handleBottomHudCommand(event)" class="flex-1 max-w-xl mx-auto">
+        <div class="h-10 rounded-full border border-white/50 bg-[#0d0d0d] glow-pill px-4 flex items-center gap-2.5 focus-within:border-white transition">
+          <span class="w-2 h-2 rounded-full bg-white animate-ping shrink-0"></span>
+          <input id="bottom-hud-input" type="text" autocomplete="off" placeholder="TALK TO AHMED AI — Enter command or question..." class="flex-1 bg-transparent font-mono text-xs text-white placeholder-neutral-400 focus:outline-none text-center sm:text-left" />
+          <button type="submit" class="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-white text-black hover:opacity-90 shrink-0">SEND</button>
+        </div>
+      </form>
+
+      <!-- Right: Executive Briefing Button -->
+      <button onclick="openBriefingModal()" class="px-3.5 py-2 rounded border border-[#333] bg-[#0e0e0e] hover:border-white hover:bg-white hover:text-black font-mono text-[11px] font-bold tracking-wider transition shrink-0">
+        Executive Briefing
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- EXECUTIVE BRIEFING MODAL -->
+  <div id="briefing-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="jarvis-panel hud-corners rounded-lg max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#222] pb-3">
+        <div>
+          <div class="font-mono text-[10px] text-neutral-400">CLASSIFIED // OPERATOR EYES ONLY</div>
+          <h2 class="font-display text-lg font-bold tracking-wider">AHMED AI EXECUTIVE BRIEFING</h2>
+        </div>
+        <button onclick="closeBriefingModal()" class="text-neutral-400 hover:text-white font-mono text-sm">✕</button>
+      </div>
+      <div class="font-mono text-xs space-y-2.5 text-neutral-300 leading-relaxed">
+        <p><strong class="text-white">01. CORE STATUS:</strong> AHMED-CORE v5.0 operating at <span id="modal-pwr-mode" class="text-white font-bold">BALANCED</span> profile with 99.98% uptime from New Cairo Command HQ.</p>
+        <p><strong class="text-white">02. SMART VARIABLE FAN:</strong> Currently spinning at <span id="modal-fan-rpm" class="text-white font-bold">1,840 RPM</span> under AI Auto-Thermal modulation, achieving 44% energy savings.</p>
+        <p><strong class="text-white">03. EASY COLLECTOR:</strong> Optical vision sorting active at 99.6% accuracy with <span id="modal-col-items" class="text-white font-bold">1,428</span> items processed.</p>
+        <p><strong class="text-white">04. R&amp;D PIPELINE:</strong> <span id="modal-rd-count" class="text-white font-bold">3</span> experimental hardware-AI blueprints queued in Innovation Lab.</p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-[#222]">
+        <button onclick="closeBriefingModal()" class="px-4 py-1.5 rounded bg-white text-black font-mono text-xs font-bold">ACKNOWLEDGE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- EMBEDDED KERNEL JAVASCRIPT                                            -->
+  <!-- ===================================================================== -->
+  <script>
+    const STATE = {
+      view: 'command-center',
+      power: 'BALANCED',
+      battery: 94,
+      audio: true,
+      focusMode: false,
+      voiceListening: false,
+      corePulse: 0,
+      fanAuto: true,
+      fanTemp: 28,
+      fanDuty: 48,
+      fanRpm: 1840,
+      collectorRunning: true,
+      collectorPct: 34,
+      collectorItems: 1428,
+      rdBlueprints: [
+        { title: 'AERO-PULSE NEURAL NODE v1', score: '95.4%', desc: 'Edge Neural Intelligence + Kinetic Energy Harvesting for self-powered ambient sensing.' },
+        { title: 'OPTIC-SWEEP SORTER X2', score: '92.8%', desc: 'Zero-Latency Computer Vision + Swarm Mesh Coordination for high-speed industrial sorting.' },
+        { title: 'SILENT-FLOW VORTEX ARRAY', score: '90.1%', desc: 'Adaptive Thermal Dynamics + Acoustic Noise Cancellation for whisper-quiet cooling.' }
+      ],
+      logs: []
+    };
+
+    // Procedural Web Audio API Clicks
+    let audioCtx = null;
+    function beep(freq = 640, dur = 0.04, type = 'sine', vol = 0.035) {
+      if (!STATE.audio) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        g.gain.setValueAtTime(vol, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start();
+        o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function toggleAudioFx() {
+      STATE.audio = !STATE.audio;
+      document.getElementById('audio-on-svg').classList.toggle('hidden', !STATE.audio);
+      document.getElementById('audio-off-svg').classList.toggle('hidden', STATE.audio);
+      if (STATE.audio) beep(880, 0.05);
+    }
+
+    // Boot Sequence
+    function initBoot() {
+      const bar = document.getElementById('boot-bar');
+      const msg = document.getElementById('boot-msg');
+      const overlay = document.getElementById('boot-overlay');
+      const steps = [
+        [30, 'CALIBRATING WIREFRAME CORE SPHERE...'],
+        [65, 'SYNCING SMART FAN & EASY COLLECTOR NODES...'],
+        [100, 'COMMAND CENTER READY.']
+      ];
+      let i = 0;
+      const t = setInterval(() => {
+        if (i < steps.length) {
+          bar.style.width = steps[i][0] + '%';
+          msg.textContent = steps[i][1];
+          i++;
         } else {
-            renderReviewsList();
+          clearInterval(t);
+          setTimeout(() => {
+            overlay.style.opacity = '0';
+            setTimeout(() => { overlay.style.display = 'none'; resizeCanvases(); }, 450);
+          }, 180);
+        }
+      }, 220);
+    }
+
+    // Navigation & Sidebar
+    function switchView(viewName) {
+      beep(660, 0.04);
+      STATE.view = viewName;
+      document.querySelectorAll('[id^="view-"]').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.sidebar-btn').forEach(btn => {
+        const active = btn.getAttribute('data-view') === viewName;
+        btn.className = active
+          ? 'sidebar-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium bg-white text-black font-semibold transition'
+          : 'sidebar-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs font-medium text-neutral-300 hover:bg-[#141414] hover:text-white transition';
+      });
+
+      // Close mobile drawer if open
+      document.getElementById('left-sidebar').classList.add('-translate-x-full');
+      addIntelLog(`Viewport routed to [${viewName.toUpperCase()}]`);
+      setTimeout(resizeCanvases, 30);
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('left-sidebar').classList.toggle('-translate-x-full');
+    }
+
+    function toggleFocusMode() {
+      STATE.focusMode = !STATE.focusMode;
+      document.body.classList.toggle('focus-mode-active', STATE.focusMode);
+      document.getElementById('focus-mode-text').textContent = `Focus Mode: ${STATE.focusMode ? 'ON' : 'OFF'}`;
+      beep(STATE.focusMode ? 520 : 740, 0.05);
+      addIntelLog(`Focus Mode ${STATE.focusMode ? 'ENGAGED' : 'DISENGAGED'}`);
+    }
+
+    // Simulated Voice Command Listener
+    function triggerSimulatedVoiceCommand() {
+      if (STATE.voiceListening) return;
+      STATE.voiceListening = true;
+      beep(880, 0.07, 'triangle', 0.05);
+      document.getElementById('voice-state-pill').textContent = 'LISTENING...';
+      document.getElementById('sidebar-mic-label').textContent = 'Listening...';
+
+      const sampleCommands = [
+        'Run diagnostics on Smart Variable Fan',
+        'Check Easy Collector hopper capacity',
+        'Engage Overdrive power profile'
+      ];
+      const chosen = sampleCommands[Math.floor(Math.random() * sampleCommands.length)];
+
+      setTimeout(() => {
+        STATE.voiceListening = false;
+        document.getElementById('voice-state-pill').textContent = 'STANDBY';
+        document.getElementById('sidebar-mic-label').textContent = 'Tap to Speak';
+        addIntelLog(`Voice Directive: "${chosen}"`);
+        switchView('ai-assistant');
+        submitAssistantPrompt(chosen);
+      }, 1500);
+    }
+
+    // Power Profile Controller
+    function setPowerProfile(mode) {
+      STATE.power = mode;
+      beep(mode === 'OVERDRIVE' ? 920 : mode === 'ECO' ? 440 : 660, 0.05);
+      document.getElementById('hud-power-label').textContent = mode;
+
+      document.querySelectorAll('.pm-pill').forEach(b => {
+        b.className = 'pm-pill px-1.5 py-0.5 rounded border border-[#333] text-neutral-400 hover:text-white';
+      });
+      const active = document.getElementById(`pm-${mode}`);
+      if (active) active.className = 'pm-pill px-1.5 py-0.5 rounded border border-white bg-white text-black font-bold';
+
+      const cpuVal = mode === 'OVERDRIVE' ? 84 : mode === 'ECO' ? 18 : 38;
+      const ramVal = mode === 'OVERDRIVE' ? 79 : mode === 'ECO' ? 46 : 64;
+      const freq = mode === 'OVERDRIVE' ? '6.95 GHz' : mode === 'ECO' ? '2.40 GHz' : '4.80 GHz';
+
+      document.getElementById('gauge-cpu-val').textContent = cpuVal + '%';
+      document.getElementById('gauge-cpu-arc').setAttribute('stroke-dashoffset', 88 - (88 * cpuVal) / 100);
+      document.getElementById('gauge-ram-val').textContent = ramVal + '%';
+      document.getElementById('gauge-ram-arc').setAttribute('stroke-dashoffset', 88 - (88 * ramVal) / 100);
+      document.getElementById('hero-core-mode-tag').textContent = `MODE: ${mode} // ${freq}`;
+
+      if (mode === 'OVERDRIVE') pulseCoreSphere();
+      addIntelLog(`Power Core switched to [${mode}]`);
+    }
+
+    function pulseCoreSphere() {
+      STATE.corePulse = 1.0;
+      beep(820, 0.06);
+    }
+
+    // Live Intelligence Feed & System Logs
+    function addIntelLog(text) {
+      const now = new Date();
+      const ts = now.toTimeString().split(' ')[0];
+      STATE.logs.unshift({ ts, text });
+      if (STATE.logs.length > 35) STATE.logs.pop();
+
+      const bentoFeed = document.getElementById('bento-intel-feed');
+      const fullLog = document.getElementById('full-system-log');
+
+      const html = STATE.logs.map(item => `
+        <div class="p-2 rounded bg-[#0c0c0c] border border-[#1d1d1d] flex items-start justify-between gap-2">
+          <span class="text-neutral-200 leading-snug">${item.text}</span>
+          <span class="text-[9px] text-neutral-500 shrink-0">${item.ts}</span>
+        </div>
+      `).join('');
+
+      if (bentoFeed) bentoFeed.innerHTML = html;
+      if (fullLog) fullLog.innerHTML = html;
+    }
+
+    function runKernelScan() {
+      beep(780, 0.07);
+      pulseCoreSphere();
+      addIntelLog('INTEGRITY SCAN: Neural Core, Smart Fan & Collector 100% Optimal.');
+    }
+
+    // Hardware Controls (Synchronized between Bento Grid & Project Lab)
+    function syncFanFromMini(tempVal) {
+      const temp = parseInt(tempVal, 10);
+      STATE.fanTemp = temp;
+      document.getElementById('mini-fan-temp').textContent = temp + '°C';
+      document.getElementById('mini-fan-slider').value = temp;
+      document.getElementById('lab-fan-temp-val').textContent = temp + '°C';
+      document.getElementById('lab-fan-temp-slider').value = temp;
+
+      if (STATE.fanAuto) {
+        const duty = Math.round(Math.min(100, Math.max(15, ((temp - 16) / 34) * 85 + 15)));
+        applyFanDuty(duty);
+      }
+    }
+
+    function manualDutyOverride(dutyVal) {
+      STATE.fanAuto = false;
+      const btn = document.getElementById('lab-fan-auto-btn');
+      btn.textContent = 'AI AUTO-THERMAL: MANUAL';
+      btn.className = 'px-3 py-1 rounded border border-[#444] text-white font-mono text-xs font-bold';
+      applyFanDuty(parseInt(dutyVal, 10));
+    }
+
+    function toggleLabFanAuto() {
+      STATE.fanAuto = !STATE.fanAuto;
+      const btn = document.getElementById('lab-fan-auto-btn');
+      if (STATE.fanAuto) {
+        btn.textContent = 'AI AUTO-THERMAL: ON';
+        btn.className = 'px-3 py-1 rounded bg-white text-black font-mono text-xs font-bold';
+        syncFanFromMini(STATE.fanTemp);
+      } else {
+        btn.textContent = 'AI AUTO-THERMAL: MANUAL';
+        btn.className = 'px-3 py-1 rounded border border-[#444] text-white font-mono text-xs font-bold';
+      }
+      beep(700, 0.04);
+    }
+
+    function applyFanDuty(duty) {
+      STATE.fanDuty = duty;
+      const rpm = Math.round(duty * 38.5);
+      STATE.fanRpm = rpm;
+      document.getElementById('mini-fan-rpm').textContent = rpm + ' RPM';
+      document.getElementById('lab-fan-rpm').textContent = rpm.toLocaleString() + ' RPM';
+      document.getElementById('lab-fan-cfm').textContent = (duty * 1.42).toFixed(1) + ' CFM';
+      document.getElementById('lab-fan-watt').textContent = (2.1 + (duty / 100) * 26.5).toFixed(1) + ' W';
+      document.getElementById('lab-fan-db').textContent = (14 + (duty / 100) * 24).toFixed(1) + ' dBA';
+      document.getElementById('lab-fan-duty-val').textContent = duty + '%';
+      document.getElementById('lab-fan-duty-slider').value = duty;
+    }
+
+    function toggleCollectorRun() {
+      setCollectorRunning(!STATE.collectorRunning);
+    }
+
+    function setCollectorRunning(isRunning) {
+      STATE.collectorRunning = isRunning;
+      document.getElementById('mini-col-toggle').textContent = isRunning ? 'PAUSE' : 'START';
+      const badge = document.getElementById('lab-col-badge');
+      badge.textContent = isRunning ? 'ACTIVE SORTING' : 'PAUSED';
+      badge.className = isRunning
+        ? 'px-3 py-1 rounded bg-white text-black font-mono text-xs font-bold'
+        : 'px-3 py-1 rounded border border-[#444] text-white font-mono text-xs font-bold';
+      beep(isRunning ? 760 : 440, 0.04);
+      addIntelLog(`Easy Collector ${isRunning ? 'STARTED' : 'PAUSED'}`);
+    }
+
+    function purgeCollector() {
+      STATE.collectorPct = 0;
+      updateCollectorDOM();
+      beep(520, 0.08, 'sawtooth', 0.04);
+      addIntelLog('Easy Collector hopper purged to zero.');
+    }
+
+    function updateCollectorDOM() {
+      document.getElementById('mini-col-pct').textContent = STATE.collectorPct + '%';
+      document.getElementById('mini-col-bar').style.width = STATE.collectorPct + '%';
+      document.getElementById('lab-col-pct').textContent = STATE.collectorPct + '%';
+      document.getElementById('lab-col-bar').style.width = STATE.collectorPct + '%';
+      document.getElementById('lab-col-count').textContent = STATE.collectorItems.toLocaleString();
+    }
+
+    // Periodic Telemetry Tick
+    setInterval(() => {
+      if (STATE.collectorRunning) {
+        STATE.collectorPct = STATE.collectorPct >= 100 ? 12 : STATE.collectorPct + 1;
+        STATE.collectorItems += 2;
+        updateCollectorDOM();
+      }
+      if (STATE.power === 'OVERDRIVE') {
+        STATE.battery = Math.max(74, STATE.battery - 0.1);
+      } else {
+        STATE.battery = Math.min(99, STATE.battery + 0.05);
+      }
+      const bPct = Math.round(STATE.battery);
+      document.getElementById('gauge-batt-val').textContent = bPct + '%';
+      document.getElementById('gauge-batt-arc').setAttribute('stroke-dashoffset', 88 - (88 * bPct) / 100);
+    }, 1400);
+
+    // Bottom HUD Bar & Global Search & AI Assistant
+    function handleBottomHudCommand(e) {
+      e.preventDefault();
+      const inp = document.getElementById('bottom-hud-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = '';
+      switchView('ai-assistant');
+      submitAssistantPrompt(val);
+    }
+
+    function handleGlobalSearch(e) {
+      e.preventDefault();
+      const inp = document.getElementById('global-search-input');
+      const q = inp.value.trim().toLowerCase();
+      if (!q) return;
+      inp.value = '';
+      if (q.includes('fan') || q.includes('collector') || q.includes('lab')) switchView('project-lab');
+      else if (q.includes('game') || q.includes('snake') || q.includes('breaker')) switchView('mini-games');
+      else if (q.includes('innov') || q.includes('idea')) switchView('innovation-lab');
+      else if (q.includes('about') || q.includes('vision')) switchView('about-ahmed');
+      else {
+        switchView('ai-assistant');
+        submitAssistantPrompt(q);
+      }
+    }
+
+    function handleAssistantForm(e) {
+      e.preventDefault();
+      const inp = document.getElementById('assistant-input');
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+      submitAssistantPrompt(text);
+    }
+
+    function submitAssistantPrompt(text) {
+      const feed = document.getElementById('assistant-chat-feed');
+      const userDiv = document.createElement('div');
+      userDiv.className = 'flex justify-end';
+      userDiv.innerHTML = `<div class="p-2.5 rounded bg-white text-black max-w-[80%] font-mono text-xs"><strong>AHMED:</strong> ${text.replace(/</g, '&lt;')}</div>`;
+      feed.appendChild(userDiv);
+      beep(700, 0.04);
+
+      setTimeout(() => {
+        const q = text.toLowerCase();
+        let reply = `Directive processed: <em>"${text.replace(/</g, '&lt;')}"</em>. All subsystems are nominal. Try <code>/status</code>, <code>/projects</code>, <code>/overdrive</code>, or <code>/briefing</code>.`;
+        if (q.includes('/status') || q.includes('diagnostic')) {
+          reply = `SYSTEM TELEMETRY:<br>• Power Profile: <strong>${STATE.power}</strong> (${Math.round(STATE.battery)}% PWR)<br>• Smart Variable Fan: <strong>${STATE.fanRpm} RPM</strong> (${STATE.fanTemp}°C)<br>• Easy Collector: <strong>${STATE.collectorRunning ? 'ACTIVE' : 'PAUSED'}</strong> (Hopper ${STATE.collectorPct}%)`;
+        } else if (q.includes('/project') || q.includes('fan') || q.includes('collector')) {
+          reply = `HARDWARE PORTFOLIO:<br>1. <strong>Smart Variable Fan</strong> — Edge-AI thermal controller running at ${STATE.fanRpm} RPM.<br>2. <strong>Easy Collector</strong> — Optical vision sorting unit (${STATE.collectorItems.toLocaleString()} items processed).`;
+        } else if (q.includes('/overdrive') || q.includes('overdrive')) {
+          setPowerProfile('OVERDRIVE');
+          reply = `CONFIRMED: Power Core elevated to <strong>OVERDRIVE</strong> (6.95 GHz).`;
+        } else if (q.includes('/briefing')) {
+          openBriefingModal();
+          reply = `Executive Briefing modal launched on your HUD.`;
+        } else if (q.includes('/vision') || q.includes('about')) {
+          reply = `AHMED AI VISION: Engineering embodied edge intelligence—merging minimalist monochrome hardware with deterministic human control.`;
         }
 
-        function startHold(key) {
-            cancelHold();
-            pressTimer = setTimeout(() => {
-                promptAndDelete(key);
-            }, 10000);
-        }
+        const aiDiv = document.createElement('div');
+        aiDiv.className = 'flex gap-2.5';
+        aiDiv.innerHTML = `
+          <div class="w-7 h-7 rounded bg-white text-black font-display font-bold text-xs flex items-center justify-center shrink-0">AI</div>
+          <div class="p-3 rounded bg-[#101010] border border-[#262626] max-w-[85%] leading-relaxed">${reply}</div>
+        `;
+        feed.appendChild(aiDiv);
+        feed.scrollTop = feed.scrollHeight;
+        beep(560, 0.04);
+      }, 260);
+    }
 
-        function cancelHold() {
-            if (pressTimer) {
-                clearTimeout(pressTimer);
-                pressTimer = null;
+    function clearAssistantChat() {
+      document.getElementById('assistant-chat-feed').innerHTML = '';
+    }
+
+    // Executive Briefing Modal
+    function openBriefingModal() {
+      document.getElementById('modal-pwr-mode').textContent = STATE.power;
+      document.getElementById('modal-fan-rpm').textContent = STATE.fanRpm.toLocaleString() + ' RPM';
+      document.getElementById('modal-col-items').textContent = STATE.collectorItems.toLocaleString();
+      document.getElementById('modal-rd-count').textContent = STATE.rdBlueprints.length;
+      const modal = document.getElementById('briefing-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      beep(780, 0.05);
+    }
+
+    function closeBriefingModal() {
+      const modal = document.getElementById('briefing-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Innovation Lab Synthesizer
+    function generateRdBlueprint() {
+      const d1 = document.getElementById('rd-dom-1').value;
+      const d2 = document.getElementById('rd-dom-2').value;
+      const auto = document.getElementById('rd-auto-range').value;
+      const eff = document.getElementById('rd-eff-range').value;
+      const names = ['NEXUS-CORE', 'VORTEX-UNIT', 'AETHER-NODE', 'SYNAPSE-ARRAY', 'VECTOR-SENTINEL'];
+      const title = `${names[Math.floor(Math.random() * names.length)]} X${STATE.rdBlueprints.length + 1}`;
+      const score = ((parseInt(auto) + parseInt(eff)) / 2 + 2.4).toFixed(1) + '%';
+      const desc = `Synthesizes ${d1} with ${d2}, calibrated for ${auto}% autonomous decision-making and ${eff}% energy efficiency.`;
+
+      STATE.rdBlueprints.unshift({ title, score, desc });
+      document.getElementById('rd-latest-title').textContent = title;
+      document.getElementById('rd-latest-score').textContent = `FEASIBILITY: ${score}`;
+      document.getElementById('rd-latest-desc').textContent = desc;
+      document.getElementById('bento-rd-count').textContent = String(STATE.rdBlueprints.length).padStart(2, '0');
+      document.getElementById('sidebar-rd-badge').textContent = STATE.rdBlueprints.length;
+
+      renderRdArchive();
+      beep(860, 0.07);
+      addIntelLog(`Innovation Lab synthesized [${title}]`);
+    }
+
+    function renderRdArchive() {
+      const el = document.getElementById('rd-archive-list');
+      el.innerHTML = STATE.rdBlueprints.map(b => `
+        <div class="p-2.5 rounded bg-[#0c0c0c] border border-[#222] flex items-center justify-between gap-2 font-mono text-xs">
+          <div>
+            <div class="font-bold text-white">${b.title}</div>
+            <div class="text-[10px] text-neutral-400 truncate max-w-md">${b.desc}</div>
+          </div>
+          <span class="px-2 py-0.5 border border-[#444] rounded text-[10px] shrink-0">${b.score}</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // CANVAS ANIMATIONS (3D WIREFRAME SPHERE, VOICE WAVE, SPARKLINES, CONSTELLATION)
+    // =========================================================================
+    let sphereRot = 0;
+    let fanSpinAngle = 0;
+    let conveyorX = 0;
+    const spherePoints = [];
+    for (let i = 0; i < 160; i++) {
+      const phi = Math.acos(-1 + (2 * i) / 160);
+      const theta = Math.sqrt(160 * Math.PI) * phi;
+      spherePoints.push({
+        x: Math.cos(theta) * Math.sin(phi),
+        y: Math.sin(theta) * Math.sin(phi),
+        z: Math.cos(phi)
+      });
+    }
+
+    function resizeCanvases() {
+      ['core-sphere-canvas', 'voice-wave-canvas', 'constellation-canvas', 'lab-collector-canvas'].forEach(id => {
+        const c = document.getElementById(id);
+        if (c && c.parentElement) {
+          c.width = c.parentElement.clientWidth;
+          c.height = c.parentElement.clientHeight;
+        }
+      });
+      document.querySelectorAll('.agent-sparkline').forEach(c => {
+        if (c.parentElement) {
+          c.width = c.parentElement.clientWidth - 16;
+          c.height = 20;
+        }
+      });
+    }
+    window.addEventListener('resize', resizeCanvases);
+
+    function renderFrame(time) {
+      // Top Clock
+      const now = new Date();
+      document.getElementById('top-clock-display').textContent = now.toTimeString().split(' ')[0];
+
+      // 1. Hero 3D Wireframe Particle Sphere
+      const sc = document.getElementById('core-sphere-canvas');
+      if (sc && sc.offsetParent !== null) {
+        const ctx = sc.getContext('2d');
+        const w = sc.width, h = sc.height;
+        const cx = w / 2, cy = h / 2;
+        const radius = Math.min(w, h) * 0.36 + STATE.corePulse * 14;
+        STATE.corePulse *= 0.92;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Orbital Rings
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.lineWidth = 1;
+        [1.35, 1.65].forEach((mult, idx) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(idx === 0 ? 0.25 : -0.22);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, radius * mult, radius * 0.34, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Rotating 3D Sphere Nodes & Connections
+        const speed = STATE.power === 'OVERDRIVE' ? 0.016 : STATE.power === 'ECO' ? 0.004 : 0.008;
+        sphereRot += speed;
+        const projected = spherePoints.map(p => {
+          const x1 = p.x * Math.cos(sphereRot) - p.z * Math.sin(sphereRot);
+          const z1 = p.z * Math.cos(sphereRot) + p.x * Math.sin(sphereRot);
+          const scale = 2.4 / (2.4 - z1);
+          return {
+            px: cx + x1 * radius * scale,
+            py: cy + p.y * radius * scale,
+            z: z1
+          };
+        });
+
+        // Draw subtle mesh lines between nearby front nodes
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = 0.7;
+        for (let i = 0; i < projected.length; i += 2) {
+          if (projected[i].z < -0.2) continue;
+          for (let j = i + 1; j < projected.length; j += 3) {
+            const dx = projected[i].px - projected[j].px;
+            const dy = projected[i].py - projected[j].py;
+            if (dx * dx + dy * dy < 950) {
+              ctx.beginPath();
+              ctx.moveTo(projected[i].px, projected[i].py);
+              ctx.lineTo(projected[j].px, projected[j].py);
+              ctx.stroke();
             }
+          }
         }
 
-        function promptAndDelete(key) {
-            const password = prompt("ADMIN ACCESS: Enter password to delete this review:");
-            if (password === "5613") {
-                if (database && key && !key.startsWith('local_')) {
-                    database.ref('reviews/' + key).remove();
-                }
-                let localReviews = JSON.parse(localStorage.getItem('local_easy_collector_reviews') || '[]');
-                localReviews = localReviews.filter(item => item.key !== key);
-                localStorage.setItem('local_easy_collector_reviews', JSON.stringify(localReviews));
-                renderReviewsList();
-                alert("Review deleted successfully!");
-            } else if (password !== null) {
-                alert("Incorrect password!");
-            }
+        // Draw Dots
+        projected.forEach(pt => {
+          const alpha = pt.z > 0 ? 0.85 : 0.2;
+          ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+          ctx.fillRect(pt.px - 1, pt.py - 1, pt.z > 0 ? 2.2 : 1.3, pt.z > 0 ? 2.2 : 1.3);
+        });
+      }
+
+      // 2. Sidebar Voice Waveform
+      const vc = document.getElementById('voice-wave-canvas');
+      if (vc) {
+        const ctx = vc.getContext('2d');
+        const w = vc.width, h = vc.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        const amp = STATE.voiceListening ? h * 0.38 : h * 0.12;
+        for (let x = 0; x < w; x += 3) {
+          const env = Math.sin((x / w) * Math.PI);
+          const y = h / 2 + Math.sin(x * 0.08 + time * 0.008) * amp * env;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         }
-    </script>
+        ctx.stroke();
+      }
+
+      // 3. Agent Sparklines
+      document.querySelectorAll('.agent-sparkline').forEach(c => {
+        if (c.offsetParent === null) return;
+        const ctx = c.getContext('2d');
+        const w = c.width, h = c.height;
+        const seed = parseInt(c.getAttribute('data-seed') || '1', 10);
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let x = 0; x < w; x += 4) {
+          const y = h / 2 + Math.sin(x * 0.14 + time * 0.005 + seed) * (h * 0.32);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+
+      // 4. Memory Constellation Canvas
+      const cc = document.getElementById('constellation-canvas');
+      if (cc && cc.offsetParent !== null) {
+        const ctx = cc.getContext('2d');
+        const w = cc.width, h = cc.height;
+        ctx.clearRect(0, 0, w, h);
+        const nodes = [
+          [0.15, 0.3], [0.32, 0.7], [0.5, 0.25], [0.68, 0.65], [0.85, 0.35], [0.42, 0.45]
+        ].map(([nx, ny], i) => [
+          nx * w + Math.sin(time * 0.0015 + i) * 4,
+          ny * h + Math.cos(time * 0.0015 + i) * 4
+        ]);
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < nodes.length - 1; i++) {
+          ctx.beginPath();
+          ctx.moveTo(nodes[i][0], nodes[i][1]);
+          ctx.lineTo(nodes[i + 1][0], nodes[i + 1][1]);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#ffffff';
+        nodes.forEach(([x, y]) => {
+          ctx.beginPath();
+          ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // 5. Smart Variable Fan Blade Rotation (Mini & Lab)
+      fanSpinAngle = (fanSpinAngle + (STATE.fanRpm / 3600) * 20) % 360;
+      const miniBlades = document.getElementById('mini-fan-blades');
+      const labRotor = document.getElementById('lab-fan-rotor');
+      if (miniBlades) miniBlades.setAttribute('transform', `rotate(${fanSpinAngle.toFixed(1)} 50 50)`);
+      if (labRotor) labRotor.setAttribute('transform', `rotate(${fanSpinAngle.toFixed(1)} 100 100)`);
+
+      // 6. Easy Collector Conveyor Canvas (Project Lab)
+      const colCan = document.getElementById('lab-collector-canvas');
+      if (colCan && colCan.offsetParent !== null) {
+        const ctx = colCan.getContext('2d');
+        const w = colCan.width, h = colCan.height;
+        ctx.clearRect(0, 0, w, h);
+        const beltY = h * 0.72;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(14, beltY);
+        ctx.lineTo(w * 0.68, beltY);
+        ctx.stroke();
+
+        // Hopper
+        const bx = w * 0.72, bw = w * 0.22, bh = h * 0.55, by = h * 0.32;
+        ctx.strokeStyle = '#888';
+        ctx.strokeRect(bx, by, bw, bh);
+        const fill = (STATE.collectorPct / 100) * (bh - 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(bx + 2, by + bh - fill - 2, bw - 4, fill);
+
+        if (STATE.collectorRunning) conveyorX = (conveyorX + 1.4) % 65;
+        for (let x = 20 + conveyorX; x < w * 0.64; x += 65) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x, beltY - 12, 11, 10);
+          ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+          ctx.strokeRect(x - 3, beltY - 15, 17, 15);
+        }
+      }
+
+      requestAnimationFrame(renderFrame);
+    }
+
+    // =========================================================================
+    // MINI GAMES (CYBER SNAKE & CORE BREAKER)
+    // =========================================================================
+    let activeArcade = 'snake';
+    function switchMiniGame(g) {
+      activeArcade = g;
+      document.getElementById('panel-game-snake').classList.toggle('hidden', g !== 'snake');
+      document.getElementById('panel-game-breaker').classList.toggle('hidden', g !== 'breaker');
+      document.getElementById('btn-select-snake').className = g === 'snake'
+        ? 'px-3 py-1 rounded bg-white text-black font-bold'
+        : 'px-3 py-1 rounded border border-[#333] text-neutral-300 hover:border-white';
+      document.getElementById('btn-select-breaker').className = g === 'breaker'
+        ? 'px-3 py-1 rounded bg-white text-black font-bold'
+        : 'px-3 py-1 rounded border border-[#333] text-neutral-300 hover:border-white';
+    }
+
+    // Cyber Snake
+    let sBody = [{ x: 10, y: 10 }], sDir = { x: 1, y: 0 }, sNext = { x: 1, y: 0 }, sFood = { x: 14, y: 10 };
+    let sScore = 0, sBest = 0, sActive = false, sInt = null;
+
+    function startSnake() {
+      sBody = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+      sDir = { x: 1, y: 0 }; sNext = { x: 1, y: 0 }; sScore = 0;
+      document.getElementById('snake-score-val').textContent = '0';
+      sFood = { x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 20) };
+      document.getElementById('snake-start-overlay').classList.add('hidden');
+      sActive = true;
+      if (sInt) clearInterval(sInt);
+      sInt = setInterval(tickSnake, 110);
+    }
+
+    function changeSnakeDir(dx, dy) {
+      if (dx !== -sDir.x || dy !== -sDir.y) sNext = { x: dx, y: dy };
+    }
+
+    function tickSnake() {
+      if (!sActive) return;
+      sDir = sNext;
+      const head = { x: sBody[0].x + sDir.x, y: sBody[0].y + sDir.y };
+      if (head.x < 0 || head.x >= 20 || head.y < 0 || head.y >= 20 || sBody.some(p => p.x === head.x && p.y === head.y)) {
+        sActive = false;
+        clearInterval(sInt);
+        document.getElementById('snake-msg').textContent = `SIGNAL LOST // SCORE: ${sScore}`;
+        document.getElementById('snake-start-overlay').classList.remove('hidden');
+        return;
+      }
+      sBody.unshift(head);
+      if (head.x === sFood.x && head.y === sFood.y) {
+        sScore += 10;
+        if (sScore > sBest) sBest = sScore;
+        document.getElementById('snake-score-val').textContent = sScore;
+        document.getElementById('snake-best-val').textContent = sBest;
+        sFood = { x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 20) };
+        beep(900, 0.04);
+      } else {
+        sBody.pop();
+      }
+      const c = document.getElementById('snake-canvas');
+      c.width = 380; c.height = 380;
+      const ctx = c.getContext('2d');
+      const sz = 19;
+      ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, 380, 380);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(sFood.x * sz + sz / 2, sFood.y * sz + sz / 2, 6, 0, Math.PI * 2); ctx.fill();
+      sBody.forEach((p, idx) => {
+        ctx.fillStyle = idx === 0 ? '#ffffff' : 'rgba(255,255,255,0.7)';
+        ctx.fillRect(p.x * sz + 1, p.y * sz + 1, sz - 2, sz - 2);
+      });
+    }
+
+    // Core Breaker
+    let bActive = false, bScore = 0, bLives = 3, padX = 205, bBall = { x: 250, y: 220, dx: 3.2, dy: -3.2 }, bBricks = [];
+    function startBreaker() {
+      bScore = 0; bLives = 3; padX = 205;
+      document.getElementById('breaker-score-val').textContent = '0';
+      document.getElementById('breaker-lives-val').textContent = '3';
+      bBall = { x: 250, y: 220, dx: 3.2, dy: -3.2 };
+      bBricks = [];
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 8; c++) bBricks.push({ x: 14 + c * 60, y: 28 + r * 22, w: 52, h: 12, ok: true });
+      }
+      document.getElementById('breaker-start-overlay').classList.add('hidden');
+      bActive = true;
+      requestAnimationFrame(tickBreaker);
+    }
+
+    function tickBreaker() {
+      if (!bActive) return;
+      const c = document.getElementById('breaker-canvas');
+      c.width = 500; c.height = 320;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, 500, 320);
+
+      let left = 0;
+      bBricks.forEach(b => {
+        if (!b.ok) return;
+        left++;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+        if (bBall.x > b.x && bBall.x < b.x + b.w && bBall.y - 6 < b.y + b.h && bBall.y + 6 > b.y) {
+          bBall.dy = -bBall.dy;
+          b.ok = false;
+          bScore += 25;
+          document.getElementById('breaker-score-val').textContent = bScore;
+          beep(840, 0.03);
+        }
+      });
+
+      if (left === 0) {
+        bActive = false;
+        document.getElementById('breaker-msg').textContent = `FIREWALL CLEARED // ${bScore}`;
+        document.getElementById('breaker-start-overlay').classList.remove('hidden');
+        return;
+      }
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(padX, 296, 90, 9);
+      ctx.beginPath(); ctx.arc(bBall.x, bBall.y, 6, 0, Math.PI * 2); ctx.fill();
+
+      bBall.x += bBall.dx; bBall.y += bBall.dy;
+      if (bBall.x < 6 || bBall.x > 494) bBall.dx = -bBall.dx;
+      if (bBall.y < 6) bBall.dy = -bBall.dy;
+      if (bBall.y >= 290 && bBall.y <= 302 && bBall.x >= padX && bBall.x <= padX + 90) {
+        bBall.dy = -Math.abs(bBall.dy);
+        beep(600, 0.03);
+      }
+      if (bBall.y > 320) {
+        bLives--;
+        document.getElementById('breaker-lives-val').textContent = bLives;
+        if (bLives <= 0) {
+          bActive = false;
+          document.getElementById('breaker-msg').textContent = `DEFLECTOR DOWN // ${bScore}`;
+          document.getElementById('breaker-start-overlay').classList.remove('hidden');
+          return;
+        }
+        bBall = { x: padX + 45, y: 220, dx: 3.2, dy: -3.2 };
+      }
+      requestAnimationFrame(tickBreaker);
+    }
+
+    window.addEventListener('keydown', e => {
+      if (STATE.view !== 'mini-games') return;
+      if (activeArcade === 'snake') {
+        if (['ArrowUp', 'w', 'W'].includes(e.key)) { e.preventDefault(); changeSnakeDir(0, -1); }
+        if (['ArrowDown', 's', 'S'].includes(e.key)) { e.preventDefault(); changeSnakeDir(0, 1); }
+        if (['ArrowLeft', 'a', 'A'].includes(e.key)) { e.preventDefault(); changeSnakeDir(-1, 0); }
+        if (['ArrowRight', 'd', 'D'].includes(e.key)) { e.preventDefault(); changeSnakeDir(1, 0); }
+      } else {
+        if (e.key === 'ArrowLeft' || e.key === 'a') padX = Math.max(0, padX - 30);
+        if (e.key === 'ArrowRight' || e.key === 'd') padX = Math.min(410, padX + 30);
+      }
+    });
+
+    const bcEl = document.getElementById('breaker-canvas');
+    if (bcEl) {
+      bcEl.addEventListener('mousemove', e => {
+        const r = bcEl.getBoundingClientRect();
+        padX = Math.max(0, Math.min(410, ((e.clientX - r.left) / r.width) * 500 - 45));
+      });
+      bcEl.addEventListener('touchmove', e => {
+        e.preventDefault();
+        const r = bcEl.getBoundingClientRect();
+        if (e.touches[0]) padX = Math.max(0, Math.min(410, ((e.touches[0].clientX - r.left) / r.width) * 500 - 45));
+      }, { passive: false });
+    }
+
+    // Initialize on Window Load
+    window.onload = function () {
+      initBoot();
+      resizeCanvases();
+      renderRdArchive();
+      addIntelLog('Smart Variable Fan synced at 1,840 RPM (AI Auto-Thermal).');
+      addIntelLog('Easy Collector vision array active (99.6% accuracy).');
+      addIntelLog('AHMED-CORE v5.0 neural sphere online.');
+      requestAnimationFrame(renderFrame);
+    };
+  </script>
 </body>
 </html>
